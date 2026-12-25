@@ -1,0 +1,127 @@
+/* Handheld layout. Loaded only on viewports up to 760 px. */
+@media screen {
+  :root{--gutter:5.15%;--head:66px;--round:12px;--gap:12px}
+  .quick{display:none}
+  .brand{width:126px}
+  .mini-nav{gap:8px}
+  .mini-nav a{display:flex}
+  .mini-nav .i{width:23px;height:23px}
+  .mini-nav a .i{width:21px}
+  .burger{height:40px;width:42px}
+  .btn{min-height:50px;padding-inline:18px;font-size:.96rem}
+  h1{font-size:clamp(2rem,8.8vw,2.75rem);text-wrap:pretty}
+  h2{font-size:clamp(1.8rem,6.7vw,2.2rem)}
+  h3{font-size:1.1rem}
+  .block{padding-block:40px 50px}
+  .inside{padding-bottom:54px}
+  .section-title{margin-bottom:22px;gap:12px}
+  .section-title .text-link{font-size:.93rem;gap:7px}
+  .section-title .text-link .i{width:17px}
+  .hero-wrap{min-height:0;display:block;padding:34px 0 0}
+  .hero-copy{width:100%}
+  .hero .slide-1 .hero-heading,.hero .slide-2 .hero-heading{min-height:3.21em}
+  .eyebrow{font-size:.75rem;margin-bottom:16px;gap:10px}
+  .eyebrow::before{width:29px}
+  .hero-heading{font-size:clamp(2rem,10.42vw,3.44rem);line-height:1.07;letter-spacing:-.049em}
+  .hero-copy p{font-size:1rem;line-height:1.5;max-width:445px;margin:17px 0 21px}
+  .hero-actions{display:grid;grid-template-columns:1.65fr 1fr;gap:9px;max-width:435px}
+  .hero-actions .btn{line-height:1.25;min-height:49px;font-size:clamp(.875rem,3.55vw,1rem);padding:11px 5px;gap:6px;letter-spacing:-.025em}
+  .hero-actions .i{width:18px;height:18px}
+  .slide{display:flex;flex-direction:column-reverse;justify-content:space-between;min-height:calc(355px + min(66vw,310px))}
+  .hero .photo{position:relative;width:100%;height:min(66vw,310px);mask-image:linear-gradient(0deg,black 90%,transparent);margin-top:5px}
+  .hero .photo img{object-position:60% 6%}
+  .hero .slide-1 .photo img{object-position:62% 0}
+  .photo::after{background:linear-gradient(0deg,#07080bb3,transparent 38%)}
+  .slider-tools{bottom:17px}
+  .slide-nav{gap:9px}
+  .slide-nav button{width:41px;height:41px;border-color:#fffb}
+  .slide-nav .i{width:19px;height:19px}
+  .markers,.markers>span:last-child{color:white}
+  .markers{font-size:.85rem;gap:9px}
+  .progress button{width:28px}
+  .progress button::before{background:#ffffff80}
+  .service-grid,.news-grid{grid-template-columns:1fr}
+  .service-card{flex-direction:row;align-items:center;gap:16px;padding:20px 15px;min-height:98px}
+  .service-card .drawing{width:41px;height:41px}
+  .service-card>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+  .service-card h3{max-width:none;font-size:1.03rem}
+  .service-card>.i{position:static;margin-left:auto;padding:2px;background:none;width:20px;height:20px}
+  .full .service-card{align-items:flex-start}
+  .full .service-card>.i{margin-top:6px}
+  .full .service-card p{margin:8px -19px 0 0;line-height:1.46}
+  .all-mobile{display:flex;margin-top:18px}
+  .about{padding:40px 0 46px}
+  .about-grid{display:flex;flex-direction:column-reverse;gap:28px}
+  .about-info{padding:0}
+  .about-info dl{gap:12%;margin:26px 0}
+  .about-info dt{font-size:2.15rem}
+  .about-info dd{font-size:.94rem}
+  .about-info p,.cta p{font-size:1rem}
+  .about-photo{min-height:0;aspect-ratio:1.65}
+  .news .section-title{display:contents}
+  .news{display:flex;flex-direction:column;gap:22px}
+  .news .text-link{order:2;align-self:center}
+  .news .news-card:last-child{display:block}
+  .news-card{padding:20px 0 12px}
+  .news-card h3{margin-top:14px}
+  .news-card>.i{top:15px}
+  .cta{padding:40px 0}
+  .cta .between,.page-intro .between{align-items:stretch;flex-direction:column}
+  .foot-main{padding-block:38px;grid-template-columns:1fr;gap:26px}
+  .foot-main nav{grid-template-columns:1fr 1fr;gap:14px}
+  .copyright{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:.82rem}
+  .copyright a{grid-area:1/2}
+  .copyright span:nth-child(2){grid-area:2/1}
+  .crumbs{padding:19px 0 28px;font-size:.83rem;gap:5px}
+  .crumbs a{flex-shrink:1;min-width:max-content}
+  .crumbs a:nth-of-type(n+3),.crumbs a:nth-of-type(n+3)+svg{display:none}
+  .page-intro{padding-bottom:26px}
+  .page-intro p,article .lead{font-size:1.06rem;margin-top:12px}
+  .page-intro .btn{display:none}
+  .filters{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:22px}
+  .filters .search{max-width:none}
+  .filters input,.filters select{height:50px;padding-block:10px}
+  .filters .counter{font-size:.9rem;margin:0}
+  .select{min-width:0}
+  .prices{margin-bottom:36px}
+  .prices h2{font-size:1.4rem}
+  .price-row{display:flex;flex-direction:column;padding:17px 14px;gap:7px}
+  .price-row strong{text-align:left}
+  .price-row a{font-size:1.08rem}
+  .prices h2,.news-card h3,.full h3,.related-links a{overflow-wrap:anywhere;hyphens:auto}
+  .price-row p{line-height:1.48}
+  .price-row a:hover{text-decoration:underline}
+  article h1{font-size:clamp(1.8rem,7.45vw,2.65rem);hyphens:auto}
+  article h2{margin:34px 0 14px}
+  article p,article li{font-size:1rem;line-height:1.63}
+  article .lead{margin-bottom:21px}
+  .article-mobile{display:block}
+  .article-mobile .btn{width:100%}
+  .advice{padding:21px}
+  .other{margin-top:34px}
+  .contact-grid{display:flex;flex-direction:column;margin-bottom:40px;gap:15px}
+  .contact-grid p{font-size:1rem}
+  .contact-block{font-size:1.13rem}
+  .route{display:grid;gap:12px}
+  .map{height:330px}
+  .letters{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px}
+  .letter{font-size:.9rem;line-height:1.38;gap:10px}
+  .paper .i{height:30px;width:30px;right:7px;bottom:7px;padding:6px}
+  .viewer[open]{max-width:100vw;width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  .viewer-bar{gap:4px;padding-inline:12px}
+  .viewer-bar span{font-size:.94rem}
+  .consult{padding:36px 18px 24px}
+  .consult h2{font-size:1.68rem}
+  .consult .btn{padding-inline:6px;gap:6px}
+  .consult .underline{font-size:.88rem}
+}
+@media screen and (max-width:370px){
+  .hero-actions .i{display:none}
+  .hero-actions .btn{font-size:.838rem}
+  .service-card{gap:10px;padding:17px 11px}
+  .service-card h3{font-size:1rem}
+  .service-card .drawing{width:35px;height:35px}
+  .section-title .text-link .i{display:none}
+  .about-info dl{gap:8%}
+  .consult .btn .i{display:none}
+}
