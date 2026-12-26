@@ -17,7 +17,7 @@ function parseRates(rows) {
       throw Error('Invalid price for '+key)
     const number = ask ? '' : (Number.isInteger(value) ? String(value) : value.toFixed(2).replace('.',','))
     const amount = ask ? 'По запросу' : (kind === 'от' ? 'от ' : '') + number + ' BYN'
-    rates.set(key, {key, name:label.trim(), amount})
+    rates.set(key, {key, name:label.trim(), amount, value})
   }
   return rates
 }
@@ -46,6 +46,9 @@ if (typeof module !== 'undefined' && module.exports) {
         const rate = rates.get(code)
         label.textContent = rate.name
         price.textContent = rate.amount
+        // Only compare a published regular price with a lower promotional price.
+        const comparison = price.closest('[data-promo-price]')
+        if (comparison) comparison.hidden = !(rate.value > Number(comparison.dataset.promoPrice))
       }
       lastRead = Date.now()
       document.dispatchEvent(new Event('ratesupdated'))
