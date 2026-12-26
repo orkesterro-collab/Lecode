@@ -1,0 +1,66 @@
+/* Long-form WordPress content. Keep tables and original illustrations within the reading column. */
+.original{display:flow-root;margin:28px 0 36px;overflow-wrap:anywhere;line-height:1.68}
+.original h2:first-child,.original>p:first-child{margin-top:0}
+.original h3{margin:30px 0 14px}
+.original a:not(:has(img)),.extra-numbers a{color:#8c4108;text-decoration:underline;text-decoration-color:#e7ab78;text-underline-offset:.19em}
+.original a:hover,.extra-numbers a:hover{color:#512400;text-decoration-color:currentColor}
+.original img{max-width:100%;height:auto;vertical-align:middle;object-fit:contain;margin:6px 8px 12px 0}
+.original img.inline-image{float:left;max-width:38%;margin:6px 24px 14px 0}
+.original li{overflow-wrap:anywhere}
+.original ol{padding-left:1.65em}
+.original ol>li{padding-left:.25em}
+.original ol>li:before{content:none}
+.original ol>li::marker{font-weight:700}
+.original blockquote{margin:24px 0;padding:12px 20px;border-left:3px solid var(--accent);background:var(--light)}
+.original blockquote p:last-child,.original td p:last-child{margin-bottom:0}
+.original table{display:block;clear:both;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:24px 0}
+.original td{min-width:9rem;padding:12px;border:1px solid var(--line);vertical-align:top}
+.original td p{font-size:1rem}
+.original tr:nth-child(odd){background:var(--light)}
+.original hr{border:0;border-top:1px solid var(--line);clear:both;margin:28px 0}
+article .notice{margin:24px 0;padding:12px 17px;border-left:3px solid var(--accent);background:var(--light);color:var(--muted);font-size:.96rem;line-height:1.55}
+.original-home{margin-top:54px;border-top:1px solid var(--line);padding-top:40px;overflow-wrap:anywhere}
+.original-home p{max-width:86ch;font-size:1.08rem;margin:12px 0}
+.original-home ul{columns:2;column-gap:6%;padding:0;list-style:none;margin:24px 0 28px}
+.original-home li{break-inside:avoid;padding:7px 0 7px 1.65em;text-indent:-1.65em}
+.original-home a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--accent)}
+.price-labels,.price-row{grid-template-columns:minmax(0,1.05fr) minmax(0,1.65fr) max(140px,15%);overflow-wrap:anywhere}
+.price-labels{display:grid;gap:4%;padding:16px 24px;margin:0 0 30px;background:var(--ink);color:#fff;font-size:.94rem;font-weight:700;border-radius:var(--round)}
+.price-labels span:last-child{text-align:right}
+.price-row .rent{display:block;color:var(--muted);margin-top:6px}
+.note p+p{margin-top:10px}
+.contact-kind,.extra-numbers{font-size:1rem;color:var(--muted);font-weight:550}
+.extra-numbers{white-space:nowrap}
+.map-heading{font-size:1.3rem;letter-spacing:0}
+.letter,.contact-block>div,.news-card{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1010px){
+  .price-labels{gap:18px;padding:18px}
+}
+@media screen and (max-width:760px){
+  .original{margin:21px 0 28px}
+  .original img.inline-image{margin:4px 14px 8px 0}
+  .original td{min-width:7.5rem;padding:9px}
+  .original td p{font-size:.94rem}
+  .original-home{margin-top:30px;padding-top:16px}
+  .original-home p{font-size:1rem}
+  .original-home ul{columns:1;margin:14px 0 20px}
+  .price-labels{display:flex;flex-wrap:wrap;gap:2px 12px;padding:12px 14px;font-size:.8rem}
+  .price-labels span+span::before{content:"·";color:var(--accent);margin-right:10px}
+  .extra-numbers{display:block;margin-top:4px}
+  .contact-kind{display:block;font-size:.92rem}
+  .contact-block .tel{white-space:normal}
+  .map-heading{font-size:1.05rem}
+}
+@media print{
+  .original img{max-width:38%;break-inside:avoid}
+  .original table{display:table;width:100%}
+  .price-labels{color:#222;background:white;gap:12px;padding:9px;font-size:9pt;margin:0 0 9px}
+  .price-row strong{white-space:normal}
+}
+.foot-links .fax{font-size:.9rem;color:var(--muted);margin-bottom:-7px}
+.current-service .underline{white-space:normal}
+@media screen and (max-width:420px){
+  .price-labels{display:grid;grid-template-columns:1fr auto;gap:2px}
+  .price-labels span:last-child{grid-column:2;grid-row:1/3;align-self:center}
+  .price-labels span+span::before{display:none}
+}
