@@ -1,3 +1,4 @@
+import {attestation} from './attestation.mjs'
 import {rates, code, ratesFor, anchor, priceTarget} from './rates.mjs'
 import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices, previewQueryScript } from './wordpress.mjs'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
@@ -97,6 +98,8 @@ function output(path,html) {
   writeFileSync(folder+'index.html',relative.replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,''))
 }
 function page(path,title,description,active,body){
+  const isAttestation = path === '/attestatsiya/'
+  const extra = isAttestation ? '<link rel="stylesheet" href="/assets/attestation.css"><script defer src="/assets/attestation.js"></script>' : ''
   const headline = path==='/' ? "LE'CODE | Консалтинговая компания" : title+" | LE'CODE"
   const org={'@context':'https://schema.org','@type':'Organization',name:'ООО «ЛЕКОД»',url:SITE,logo:assetBase+logoPath,telephone:phone,email, address:{'@type':'PostalAddress',streetAddress:'пр. Победителей, 103, офис 207',postalCode:'220020',addressLocality:'Минск',addressCountry:'BY'}}
   output(path,`<!DOCTYPE html>
@@ -106,10 +109,10 @@ ${demo?'<meta name="robots" content="noindex, follow">':''}
 ${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <title>${escape(headline)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${SITE+canonicalPath(path)}"><meta property="og:title" content="${escape(headline)}"><meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${assetBase}/assets/architecture.webp"><meta property="og:locale" content="ru_BY">
+<meta property="og:image" content="${assetBase}/assets/${isAttestation?'engineer':'architecture'}.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
-<link rel="stylesheet" href="/assets/reading.css">
+<link rel="stylesheet" href="/assets/reading.css">${extra}
 <script type="application/ld+json">${JSON.stringify(org)}</script><script defer src="/assets/site.js"></script>${body.includes('data-rate="')?'<script defer src="/assets/rates.js"></script>':''}</head>
 <body>${header(active)}<main id="main">${body}</main>${footer()}</body></html>`)
 }
@@ -208,6 +211,12 @@ for(const [path,label] of secondary){
     <div class="article-layout"><article><h1>${escape(r.title)}</h1>
     ${originalBlock(r)}</article><aside class="advice"><h2>О компании</h2>${links([...secondary,[catalog,'Услуги'],[letters,'Отзывы'],[contact,'Контакты']].filter(([url])=>url!==path).map(([url,title])=>({url,title})))}${consult()}</aside></div></div>`)
 }
+const letterViewer = `<dialog class="viewer" aria-labelledby="letter-title">
+   <div class="viewer-bar"><span id="letter-title"></span><button data-zoom aria-label="Изменить масштаб" aria-pressed="false">${ic('zoom')}</button>
+   <button data-close aria-label="Закрыть">${ic('close')}</button></div>
+   <div class="scan"><img alt="Письмо клиента"></div>
+   <div class="viewer-nav"><button data-back aria-label="Предыдущее письмо">${ic('prev')}</button><span aria-live="polite"></span><button data-forward aria-label="Следующее письмо">${ic('next')}</button></div>
+  </dialog>`
 for(const s of [...services,...details]){
   const r=s.original, i=s.parent??services.indexOf(s), parent=services[i]
   const targetPrices=ratesFor(s,services,details)
@@ -215,6 +224,15 @@ for(const s of [...services,...details]){
   if(s.parent!=null) related.unshift({url:parent.path,title:parent.title})
   const subpages=details.filter(d=>d.parent===i&&s.parent==null).map(x=>({title:x.title,url:x.path}))
   const priceLink = targetPrices.length ? price+'#'+anchor(targetPrices[0].key) : price
+  if(s.path==='/attestatsiya/'){
+    page(s.path,r.title+' — стоимость и сроки',s.intro,catalog,attestation({
+      title:r.title, breadcrumbs:crumbs([catalog,'Услуги'],['',r.title]),
+      rows:targetPrices, price, priceLink, escape, reviews, letters, letterViewer,
+      more:links([...subpages,...related]), original:originalBlock(r),
+      phoneLink:tel(phone), telegram:telegram(0), email
+    }))
+    continue
+  }
   const oldPrices = s===services[0] || s===details[1]
   const disclaimer = oldPrices ? 'В описании ниже есть архивные цены. Текущую стоимость уточняйте по прайсу или у специалиста LE’CODE.' :
     'Требования и сроки могли измениться. Уточните условия для вашей организации у специалиста LE’CODE.'
@@ -290,12 +308,7 @@ page(letters,'Отзывы клиентов','46 благодарственны�
   top('Отзывы','Нажмите на письмо, чтобы прочитать его целиком.')+
   `<div class="wrap inside" data-filter>${filterBar('Найти компанию',[])}
   <div class="letters">${list(reviews,(r,i)=>`<button class="letter" data-filter-item data-letter="${i}"><span class="paper"><img loading="lazy" src="/assets/letters/${r.file}" alt="">${ic('zoom')}</span><span>${escape(r.title)}</span></button>`)}</div>${empty}</div>
-  <dialog class="viewer" aria-labelledby="letter-title">
-   <div class="viewer-bar"><span id="letter-title"></span><button data-zoom aria-label="Изменить масштаб" aria-pressed="false">${ic('zoom')}</button>
-   <button data-close aria-label="Закрыть">${ic('close')}</button></div>
-   <div class="scan"><img alt="Письмо клиента"></div>
-   <div class="viewer-nav"><button data-back aria-label="Предыдущее письмо">${ic('prev')}</button><span aria-live="polite"></span><button data-forward aria-label="Следующее письмо">${ic('next')}</button></div>
-  </dialog>`+cta())
+  ${letterViewer}`+cta())
 const location = '220020, г. Минск, пр. Победителей, 103, офис 207'
 const route='https://yandex.by/maps/?rtext=~53.93514%2C27.49469'
 page(contact,'Контакты',location+'. ООО «ЛЕКОД». Телефоны, электронная почта, мессенджеры и схема проезда.',contact,
