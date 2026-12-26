@@ -7,6 +7,7 @@ const read = name => JSON.parse(readFileSync(`data/${name}.json`, 'utf8'))
 const services = read('services'), details = read('service-details'), reviews = read('reviews'), prices = read('prices')
 const news = read('news')
 const SITE = 'https://lecode.by'
+const assetBase = process.argv.includes('--pages') ? 'https://orkesterro-collab.github.io/Lecode' : SITE
 const home = '/', catalog = '/category/services/', archive = '/category/news_laws/', price = '/prays-list/', contact = '/kontakti/', letters = '/otzyivyi/'
 const navigation = [[home,'Главная'],[catalog,'Услуги'],[price,'Прайс-лист'],[letters,'Отзывы'],[archive,'Новости'],[contact,'Контакты']]
 const escape = t => String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -18,8 +19,9 @@ const tel = n => `<a class="tel" href="${dial(n)}">${n}</a>`
 const telegram = i => 'https://t.me/LECODE_office'+(i?'2':'')
 const viber = i => 'viber://chat?number=%2B'+dial(mobile[i]).slice(5)
 const btn = (url, label, symbol='',type='') => `<a class="btn ${type}" href="${escape(url)}">${symbol?ic(symbol):''}${label}</a>`
-const consult = (label='Получить консультацию') => `<button class="btn yellow" type="button" data-consult>${label}</button>`
-const brand = `<a class="brand" href="/" aria-label="LE’CODE — главная"><img width="192" height="52" src="/assets/brand.svg" alt="LE’CODE"></a>`
+const consult = (label='Получить консультацию') => `<button class="btn primary" type="button" data-consult>${label}</button>`
+const logoPath = '/assets/lecode/logo.gif'
+const brand = `<a class="brand" href="/" aria-label="LE’CODE — главная"><img width="2884" height="1016" src="${logoPath}" alt="LE’CODE"></a>`
 const pages = new Set()
 const slugPath = s => '/'+s.slug+'/'
 for(const s of [...services,...details])s.path=slugPath(s)
@@ -42,22 +44,28 @@ function links(data){
 }
 const groupNames = ['Строительство','Производство','Сертификация и ISO','Международная торговля','Услуги для бизнеса']
 const groups = [[0,1,3,4,7,8,12,17],[0,2,3,6,9,10,11,12,13,15],[2,4,6,7,9,10,11,13],[6,8,11,13,14],[5,7,15,16,17]]
+const mobileLines = list(mobile,(n,i)=>`<div class="mobile-line">
+  <a href="${telegram(i)}" aria-label="Telegram ${n}"><img width="22" height="22" src="/assets/lecode/icon_telegram.png" alt=""></a>
+  <a href="${viber(i)}" aria-label="Viber ${n}"><img width="22" height="22" src="/assets/lecode/icon_viber.png" alt=""></a>
+  ${tel(n)}
+</div>`)
 function header(active) {
   const nav = list(navigation,([url,label])=>`<div class="nav-item"><a href="${url}" ${url===active?'aria-current="page"':''}>${label}</a>${url===catalog?`<button type="button" class="more" aria-expanded="false" aria-label="Направления услуг" aria-controls="mega">${ic('down')}</button>`:''}</div>`)
   return `<a class="skip" href="#main">Перейти к содержанию</a>
 <header class="header"><div class="wrap head">
   ${brand}
-  <nav class="nav" aria-label="Навигация">${nav}</nav>
-  <div class="quick">${ic('phone')}${tel(phone)}<button class="phone-toggle" aria-controls="phones" aria-expanded="false" aria-label="Другие контакты">${ic('down')}</button>
-    <div id="phones" class="floating" hidden>${tel(mobile[0])}${tel(mobile[1])}<a href="mailto:${email}">${email}</a><a href="${contact}">Все контакты</a></div>
+  <div class="quick" id="phones">
+    <div class="office-contacts">${tel(phone)}<a href="mailto:${email}">${email}</a></div>
+    <div class="mobile-lines">${mobileLines}</div>
   </div>
+  <nav class="nav" aria-label="Навигация">${nav}</nav>
   <div class="mini-nav"><a href="${dial(phone)}" aria-label="Позвонить в LE’CODE">${ic('phone')}</a><button aria-label="Открыть меню" aria-controls="drawer" aria-expanded="false" class="burger">${ic('menu')}${ic('close')}</button></div>
 </div>
 <div id="mega" class="mega" hidden><div class="wrap"><div class="section-title"><a href="${catalog}">Все услуги</a></div>
   <div class="mega-list">${list(services,s=>`<a href="${s.path}">${escape(s.title)}</a>`)}</div></div></div>
 <nav class="drawer" id="drawer" hidden aria-label="Мобильное меню">
-  ${list(navigation,([u,l])=>`<a href="${u}">${l}${ic('next')}</a>`)}
-  <div>${tel(phone)}<a href="mailto:${email}">${email}</a>${consult()}</div>
+  ${list(navigation,([u,l])=>`<a href="${u}" ${u===active?'aria-current="page"':''}>${l}${ic('next')}</a>`)}
+  <div>${tel(phone)}${mobileLines}<a href="mailto:${email}">${email}</a>${consult()}</div>
 </nav></header>`
 }
 function footer() {
@@ -89,13 +97,13 @@ function output(path,html) {
 }
 function page(path,title,description,active,body){
   const headline = path==='/' ? 'LE’CODE — '+title : title+' — LE’CODE'
-  const org={'@context':'https://schema.org','@type':'Organization',name:'ООО «ЛЕКОД»',url:SITE,telephone:phone,email, address:{'@type':'PostalAddress',streetAddress:'пр. Победителей, 103, офис 207',postalCode:'220020',addressLocality:'Минск',addressCountry:'BY'}}
+  const org={'@context':'https://schema.org','@type':'Organization',name:'ООО «ЛЕКОД»',url:SITE,logo:assetBase+logoPath,telephone:phone,email, address:{'@type':'PostalAddress',streetAddress:'пр. Победителей, 103, офис 207',postalCode:'220020',addressLocality:'Минск',addressCountry:'BY'}}
   output(path,`<!DOCTYPE html>
 <html lang="ru" id="top"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(headline)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${SITE+path}"><meta property="og:title" content="${escape(headline)}"><meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${SITE}/assets/architecture.webp"><meta property="og:locale" content="ru_BY">
+<meta property="og:image" content="${assetBase}/assets/architecture.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
 <script type="application/ld+json">${JSON.stringify(org)}</script><script defer src="/assets/site.js"></script></head>
@@ -132,17 +140,17 @@ const empty = '<div class="empty" hidden><p>По этому запросу ни�
 
 
 const slides=[
-  ['architecture','Консалтинг для<br>строительства<br>и производства','Помогаем компаниям пройти сертификацию, аттестацию и лицензирование в Беларуси и за рубежом.',price,'Прайс-лист','file'],
-  ['engineer','Аттестация<br>в строительстве','Проверим квалификацию специалистов и подготовим документы для аттестации вашей компании.',services[1].path,'Об услуге','file'],
-  ['cargo','Импорт и экспорт<br>продукции','Поможем с выбором поставщика, проверим требования к продукции и сопроводим поставку.',services[14].path,'Об услуге','file']
+  ['lecode/banner-1190h288.jpg','Консалтинг для<br>строительства<br>и производства','Помогаем компаниям пройти сертификацию, аттестацию и лицензирование в Беларуси и за рубежом.',price,'Прайс-лист','file'],
+  ['engineer.webp','Аттестация<br>в строительстве','Проверим квалификацию специалистов и подготовим документы для аттестации вашей компании.',services[1].path,'Об услуге','file'],
+  ['cargo.webp','Импорт и экспорт<br>продукции','Поможем с выбором поставщика, проверим требования к продукции и сопроводим поставку.',services[14].path,'Об услуге','file']
 ]
 const features=[0,1,2,4,6,10]
 const hero=`<section class="hero" aria-label="Основные направления" aria-roledescription="Карусель">
   <div class="slides" aria-live="polite">
   ${list(slides,([img,title,text,url,label,symbol],i)=>`<div class="slide slide-${i}" ${i?'hidden':''}>
-    <div class="photo" aria-hidden="true"><img src="/assets/${img}.webp" width="1536" height="1024" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}></div>
+    <div class="photo" aria-hidden="true"><img src="/assets/${img}" width="${i?1536:1190}" height="${i?1024:288}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}></div>
     <div class="wrap hero-wrap"><div class="hero-copy">
-      <div class="eyebrow">${['Работаем с 2013 года','Услуги для строительства','Внешняя торговля'][i]}</div>
+      <div class="eyebrow">${['С нами путь к успешному бизнесу ярче!','Услуги для строительства','Внешняя торговля'][i]}</div>
       <${i?'h2':'h1'} class="hero-heading">${title}</${i?'h2':'h1'}>
       <p>${text}</p>
       <div class="hero-actions">${consult()}${btn(url,label,symbol,'outline')}</div>
@@ -154,8 +162,22 @@ const hero=`<section class="hero" aria-label="Основные направле�
     <div class="slide-nav"><button type="button" data-step="-1" aria-label="Предыдущий слайд">${ic('prev')}</button><button type="button" data-step="1" aria-label="Следующий слайд">${ic('next')}</button></div>
   </div>
 </section>`
+const advantages = [
+  ['Реализация проектов в&nbsp;РБ, ЕС, РФ, США',128],
+  ['Многолетний опыт',147],
+  ['Узкая специализация',128],
+  ['Сильная команда специалистов',145],
+  ['Любим своё дело',142]
+]
+const benefits = `<section class="wrap benefits" aria-labelledby="advantages-title">
+  <h2 id="advantages-title">Преимущества компании</h2>
+  <ul>${list(advantages,([label,width],i)=>`<li>
+    <img src="/assets/lecode/ico_m${i+1}.png" alt="" width="${width}" height="128">
+    <span>${label}</span>
+  </li>`)}</ul>
+</section>`
 page(home,'Консалтинг для строительства и производства','Сертификация, аттестация и лицензирование в Беларуси. Помогаем подрядчикам, производителям и импортёрам с 2013 года. Минск, проспект Победителей, 103.',home,
-  hero+`<section class="wrap block services">
+  hero+benefits+`<section class="wrap block services">
   ${heading('Наши услуги',catalog,'Все услуги')}
   <div class="service-grid">${list(features,i=>serviceCard(i))}</div>
   <a class="all-mobile btn" href="${catalog}">Все 18 услуг</a>
@@ -255,7 +277,7 @@ page(contact,'Контакты',location+'. ООО «ЛЕКОД». Телефо�
     <p>УНП 191900744</p>
    </div>
    <div><img class="office" alt="Вход в бизнес-центр «Виктория Олимп»" src="/assets/office.webp" width="608" height="391">
-    <div class="route">${btn(route,'Построить маршрут','pin','yellow')}<button class="btn outline" data-copy="${location}">${ic('copy')}<span>Скопировать адрес</span></button></div>
+    <div class="route">${btn(route,'Построить маршрут','pin','primary')}<button class="btn outline" data-copy="${location}">${ic('copy')}<span>Скопировать адрес</span></button></div>
    </div>
   </div>
   <h2>Схема проезда</h2>

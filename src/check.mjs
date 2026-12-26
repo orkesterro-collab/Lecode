@@ -103,6 +103,13 @@ for (const file of files) {
       new URL(frames[0].src, origin + path).href === origin + '/', path, 'Проверьте noindex и iframe главной страницы')
     continue
   }
+  const logos = byTag('img').filter(img => new URL(img.src, origin + path).pathname === '/assets/lecode/logo.gif')
+  check(logos.length === 2 && logos.every(img => img.width === '2884' && img.height === '1016' && img.alt === 'LE’CODE'),
+    path, 'Проверьте оригинальный логотип в шапке и подвале')
+  if (path === '/') {
+    const benefits = byTag('img').filter(img => /\/lecode\/ico_m[1-5]\.png$/.test(img.src))
+    check(new Set(benefits.map(img => img.src)).size === 5, path, 'Пропущена иллюстрация преимуществ компании')
+  }
   const canonical = byTag('link').filter(t => t.rel === 'canonical')
   check(canonical.length === 1 && canonical[0].href === origin + path, path, 'Неверный canonical')
   check(['header', 'main', 'h1', 'footer'].every(t => byTag(t).length === 1), path, 'Нужны header, main, h1 и footer в одном экземпляре')
