@@ -7,6 +7,7 @@ export const byId=new Map(records.map(item=>[item.id,item]))
 const archivedIds = new Set([20,1949])
 export const atPath=new Map(records.filter(item=>!archivedIds.has(item.id)).map(item=>[item.path,item]))
 if(byId.size!==98 || atPath.size!==96)throw Error('Incomplete WordPress dataset')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function restore(services,details,news,reviews){
   const servicePaths=new Set()
   for(const s of [...services,...details]){
@@ -25,6 +26,14 @@ export function restore(services,details,news,reviews){
 export function originalBlock(r){
   if(!r.html)throw Error('No text for '+r.id)
   return `<div class="original" data-original="${r.id}">${r.html}</div>`
+}
+export function originalHome(services){
+  const {paragraphs,offers}=byId.get(30)
+  const order=[2,10,6,4,1,1,0,8,9,15,6,2,2,7,3,11,5,17,13,16,16]
+  return `<div class="wrap original-home" data-original="30">
+  <p>${esc(paragraphs[0])}</p>
+  <ul>${offers.map((t,i)=>`<li><a href="${services[order[i]].path}">${esc(t)}</a></li>`).join('')}</ul>
+  <p>${esc(paragraphs[1])}</p><p>${esc(paragraphs[2])}</p></div>`
 }
 export function wpPrices(prices) {
   const {table,notes}=byId.get(76)

@@ -9,7 +9,7 @@
 .company-page #team-title{font-size:clamp(1.25rem,1.8vw,1.5rem);letter-spacing:-.026em}
 .company-page .team-note{font-size:.875rem;margin:0}
 .company-page .team-grid{width:100%;margin-top:16px}
-.company-page #team+#history{margin-top:clamp(30px,4vw,56px)}
+.company-page #team+#history{margin-top:clamp(56px,7vw,100px);border-top:1px solid var(--line);padding-top:clamp(30px,4.2vw,64px)}
 .company-intro+#history{margin-top:36px}
 .history-controls{gap:10px}
 .history-controls button{
@@ -124,7 +124,7 @@
   .company-summary{display:block}
   .company-count{margin-top:25px;padding-left:18px}
   .company-practices{margin-top:30px}
-  .company-practices a{grid-template-columns:32px minmax(0,1fr);column-gap:12px;overflow-wrap:anywhere}
+  .company-practices a{grid-template-columns:32px 1fr;column-gap:12px}
   .company-practices p{font-size:.95rem}
   .company-details summary{font-size:1rem}
   .company-actions{justify-content:space-evenly;gap:12px}
@@ -136,15 +136,4 @@
   .story-copy{padding:10px 0}
   .story-copy time{font-size:1.5rem}
   .story-visual{display:none}
-}
-.history-stories{grid-template-columns:minmax(0,1fr)}
-.story-copy,.company-details summary{min-width:0;overflow-wrap:anywhere}
-.history-heading{flex-wrap:wrap}
-.company-page{container:company / inline-size}
-@container company (width < 16rem){
-  .history-years{flex-wrap:wrap;gap:8px}
-  .history-years button{flex:1 0 3em;padding:6px 0;border-bottom:2px solid var(--line)}
-  .history-years button[aria-selected=true]{border-color:var(--accent)}
-  .history-years::before,.history-years::after,.history-years button::after{display:none}
-  .team-grid{grid-template-columns:1fr}
 }

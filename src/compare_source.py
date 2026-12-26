@@ -88,9 +88,6 @@ def run():
     assert byid[1224]['link']==byid[1230]['link']
     service_titles = {entry['slug']: entry['title'] for filename in ('services','service-details')
                       for entry in json.loads((ROOT/'data'/(filename+'.json')).read_text())}
-    archive = {r['id']: r for part in (ROOT/'data/wordpress').glob('part-*.json')
-               for r in json.loads(part.read_text())}
-    rates = json.loads((opts.dist/'assets/rates.json').read_text()) if not opts.source_only else []
     results=[]
     errors=[]
     statuses=Counter()
@@ -169,40 +166,14 @@ def run():
                 continue
             parsed=split(plain(body))
             expected=original
-            # These two page layouts have been rewritten. Check the WordPress
-            # snapshot separately from the rendered service links and live rates.
-            if uid in (30,76):
-                archived=archive[uid]
-                fingerprint=hashlib.sha256(re.sub(r'\s+', '', source_text).encode()).hexdigest()
-                if fingerprint != archived['text_sha256']:
-                    fail('archive_text','WordPress text changed')
-                else:
-                    ok('archive_text')
-                if uid == 30:
-                    services=json.loads((ROOT/'data/services.json').read_text())
-                    urls={urlsplit(s['source']).path for s in services}
-                    links=[urlsplit(a['href']).path.removeprefix('.') for a in body.select('a.service-entry')]
-                    if len(links)!=len(urls) or set(links)!=urls or not body.select_one('a.case-scan'):
-                        fail('home_directory','Check service directory and client letter')
-                    else:
-                        ok('home_directory')
-                else:
-                    amounts={}
-                    for label,price,kind,code in rates:
-                        amount='По запросу'
-                        if price is not None:
-                            num=(str(int(price)) if int(price)==price else f'{price:.2f}'.replace('.',','))
-                            amount=('от ' if kind=='от' else '')+num+' BYN'
-                        amounts[code]=(label.strip(),amount)
-                    rows=body.select('.price-row[data-rate]')
-                    visible={r['data-rate']:(plain(r.select_one('[data-rate-name]')),plain(r.select_one('[data-rate-price]'))) for r in rows}
-                    if len(rows)!=28 or visible!=amounts or not body.select_one('.fees'):
-                        fail('current_prices','Check prices, names and separate fees')
-                    else:
-                        ok('current_prices')
-                continue
-            if uid==18:
-                expected=split(source_text.replace('СХЕМА РАСПОЛОЖЕНИЯ','Схема расположения'))
+            if uid==30:
+                # Only the fifth company benefit was retired from the homepage.
+                removed='Любим своё дело'
+                if source_text.count(removed)!=1 or 'Сильная команда специалистов '+removed+' Компания ООО' not in source_text:
+                    fail('homepage_benefits','unexpected source text around the retired benefit')
+                    continue
+                expected=split(source_text.replace(removed,''))
+                entry['removed_benefit']=removed
             diff=compare(words(expected),words(parsed),True)
             if diff:
                 fail('special_words',diff)

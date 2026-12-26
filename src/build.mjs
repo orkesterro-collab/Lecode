@@ -1,11 +1,11 @@
 import {serviceLanding, pagePhoto} from './service-landing.mjs'
 import {companyStory} from './about.mjs'
 import {rates, code, ratesFor, anchor, priceTarget} from './rates.mjs'
-import { restore, redirects, byId, atPath, originalBlock, wpPrices, previewQueryScript } from './wordpress.mjs'
+import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices, previewQueryScript } from './wordpress.mjs'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
-import {icon as ic} from './icons.mjs'
+import {icon as ic, drawing} from './icons.mjs'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const read = name => JSON.parse(readFileSync(`data/${name}.json`, 'utf8'))
@@ -43,12 +43,11 @@ const pages = new Set()
 restore(services,details,news,reviews)
 const about = '/o-nas/'
 const secondary = [[about,'О нас']]
-const teamLink = team.length ? `<a class="text-link team-link" href="#team">Макет команды${ic('down')}</a>` : ''
+const teamLink = team.length ? `<a class="text-link team-link" href="#team">Команда${ic('down')}</a>` : ''
 const teamSection = team.length ? `
   <section id="team" aria-labelledby="team-title" data-nosnippet>
-    <details class="team-preview">
-    <summary><span id="team-title">Макет раздела «Команда»</span>
-      <span class="team-note">Вымышленные имена и портреты</span>${ic('down')}</summary>
+    <h2 id="team-title">Наша команда</h2>
+    <p class="team-note">Демоверсия. Все сотрудники вымышлены.</p>
     <ul class="team-grid" role="list">${list(team, ([id, surname, name, role]) => `
       <li class="team-card">
         <img src="${portraitUrl(id)}" alt="" width="544" height="680" loading="lazy" decoding="async">
@@ -56,7 +55,6 @@ const teamSection = team.length ? `
         <p class="team-role">${escape(role)}</p>
       </li>`)}
     </ul>
-    </details>
   </section>` : ''
 const destinations = new Map([...news,...services,...details].map(s=>[new URL(s.source).pathname,s.path]))
 for (const [p] of [...navigation,...secondary]) destinations.set(p,p)
@@ -73,12 +71,12 @@ function links(data){
 // One directory for the home page, the detailed catalogue and its filter.
 // Indices refer to the same service and illustration order as the price list.
 const groups = [
-  {id:'construction', title:'Строительство', items:[1,2,12]},
-  {id:'production', title:'Производство и контроль', items:[0,3,9]},
-  {id:'licensing', title:'Лицензии и кадры', items:[4,17,5]},
-  {id:'standards', title:'Сертификация и ISO', items:[10,6,13]},
-  {id:'trade', title:'ВЭД и работа за рубежом', items:[14,11,8]},
-  {id:'business', title:'Сопровождение бизнеса', items:[16,7,15]}
+  {id:'construction', title:'Строительство', icon:1, items:[1,2,12]},
+  {id:'production', title:'Производство и контроль', icon:11, items:[0,3,9]},
+  {id:'licensing', title:'Лицензии и кадры', icon:4, items:[4,17,5]},
+  {id:'standards', title:'Сертификация и ISO', icon:10, items:[10,6,13]},
+  {id:'trade', title:'ВЭД и работа за рубежом', icon:6, items:[14,11,8]},
+  {id:'business', title:'Сопровождение бизнеса', icon:16, items:[16,7,15]}
 ]
 const mobileLines = list(mobile,(n,i)=>`<div class="mobile-line">
   <a href="${telegram(i)}" aria-label="Telegram ${n}"><img width="22" height="22" src="/assets/lecode/icon_telegram.png" alt=""></a>
@@ -133,7 +131,7 @@ function output(path,html) {
 }
 function page(path,title,description,active,body,photo){
   const extra = photo ? '<link rel="stylesheet" href="/assets/attestation.css"><script defer src="/assets/attestation.js"></script>' : ''
-  const headline = title+" | LE'CODE"
+  const headline = path==='/' ? "LE'CODE | Консалтинговая компания" : title+" | LE'CODE"
   const org={'@context':'https://schema.org','@type':'Organization',name:'ООО «ЛЕКОД»',url:SITE,logo:assetBase+logoPath,telephone:phone,email, address:{'@type':'PostalAddress',streetAddress:'пр. Победителей, 103, офис 207',postalCode:'220020',addressLocality:'Минск',addressCountry:'BY'}}
   const schema = photo ? {'@context':'https://schema.org','@type':'Service',name:title,description,url:SITE+path,
     image:assetBase+'/assets/'+photo+'.webp', provider:org} : org
@@ -147,7 +145,7 @@ ${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <meta property="og:image" content="${assetBase}/assets/${photo||(path===home?'lecode/minsk':'architecture')}.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
-<link rel="stylesheet" href="/assets/reading.css">${extra}${team.length && [about,contact].includes(path) ? '<link rel="stylesheet" href="/assets/team.css">' : ''}${path === about ? '<link rel="stylesheet" href="/assets/about.css"><script defer src="/assets/about.js"></script>' : ''}
+<link rel="stylesheet" href="/assets/reading.css">${extra}${team.length && [home,about,contact].includes(path) ? '<link rel="stylesheet" href="/assets/team.css">' : ''}${path === about ? '<link rel="stylesheet" href="/assets/about.css"><script defer src="/assets/about.js"></script>' : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script><script defer src="/assets/site.js"></script>${body.includes('data-rate="')?'<script defer src="/assets/rates.js"></script>':''}</head>
 <body>${header(active)}<main id="main">${body}</main>${footer()}</body></html>`)
 }
@@ -166,11 +164,10 @@ function serviceEntry(i,group,full){
   const s=services[i]
   const name=escape(s.title)+(s.slug==='litsenzirovanie-sertifikatsiya'
     ? '<small>МЧС, МВД, Госпромнадзор</small>' : '')
-
+  if(!full) return `<a class="service-entry" href="${s.path}"><span>${name}</span>${ic('next')}</a>`
   const keywords=[group.title,terms[i],menu[i],s.original.title,
     ...ratesFor(s,services,details).map(r=>r.name),
     ...s.sections.flatMap(c=>[c.title,...c.items])].join(' ')
-  if(!full) return `<a class="service-entry" href="${s.path}" data-filter-item data-keywords="${escape(keywords)}"><span>${name}</span>${ic('next')}</a>`
   const intro=s.intro.split('. ')[0]+(s.intro.includes('. ')?'.':'')
   return `<a class="service-entry" href="${s.path}" data-filter-item data-group="${group.id}" data-keywords="${escape(keywords)}">
     <div><h3>${name}</h3><p>${escape(intro)}</p></div>${ic('next')}</a>`
@@ -178,14 +175,13 @@ function serviceEntry(i,group,full){
 function serviceDirectory(full=false){
   const tag=full?'h2':'h3'
   return `<div class="service-directory${full?' detailed':''}">${list(groups,g=>`
-    <section class="service-group" aria-labelledby="group-${g.id}" data-section>
-      <${tag} class="group-title" id="group-${g.id}">${escape(g.title)}</${tag}>
+    <section class="service-group" aria-labelledby="group-${g.id}"${full?' data-section':''}>
+      <${tag} class="group-title" id="group-${g.id}">${drawing(g.icon)}${escape(g.title)}</${tag}>
       ${list(g.items,i=>serviceEntry(i,g,full))}
     </section>`)}</div>`
 }
 function newsCard(n,filter=false) {
-  const tag=filter?'h2':'h3'
-  return `<a href="${n.path}" class="news-card" ${filter?`data-filter-item data-group="${n.date.slice(0,4)}" data-keywords="${escape(n.original.title)}"`:''}><time datetime="${n.date}">${date(n.date)}</time><${tag}>${escape(n.title)}</${tag}><p>${escape(n.intro)}</p>${ic('next')}</a>`
+  return `<a href="${n.path}" class="news-card" ${filter?`data-filter-item data-group="${n.date.slice(0,4)}" data-keywords="${escape(n.original.title)}"`:''}><time datetime="${n.date}">${date(n.date)}</time><h3>${escape(n.title)}</h3><p>${escape(n.intro)}</p>${ic('next')}</a>`
 }
 function filterBar(name,options){
   return `<div class="filters"><label class="search">${ic('find')}<input type="search" aria-label="${name}" placeholder="${name}" autocomplete="off"></label>
@@ -197,70 +193,82 @@ const empty = '<div class="empty" hidden><p>По этому запросу ни�
 
 const panorama = `<div class="minsk">
   <picture>
-    <source media="(max-width: 760px)" srcset="./assets/lecode/minsk-portrait.webp" width="887" height="1774">
-    <img src="/assets/lecode/minsk.webp" width="1774" height="887" alt="Панорама Минска с Национальной библиотекой Беларуси на рассвете" fetchpriority="high">
+    <source media="(max-aspect-ratio: 11/10)" srcset="./assets/lecode/minsk-portrait.webp" width="887" height="1774">
+    <img src="/assets/lecode/minsk.webp" width="1774" height="887" alt="Панорама Минска с Национальной библиотекой Беларуси на закате" fetchpriority="high">
   </picture>
   <div class="wrap skyline-copy">
-    <h1>Аттестация и&nbsp;сертификация в&nbsp;Беларуси</h1>
-    <p>Готовим документы для строительных компаний, производителей и&nbsp;импортёров.</p>
-    <div class="skyline-actions">
-      <a class="btn primary" href="#services">Выбрать услугу${ic('down')}</a>
-      <a class="text-link" href="${price}">Сравнить цены${ic('next')}</a>
-    </div>
+    <p>С нами путь<br> к успешному<br> бизнесу <strong>ярче!</strong></p>
+    <a href="#services"><span aria-hidden="true"></span>Наши услуги</a>
   </div>
 </div>`
 
 const iso = services.find(s=>s.slug==='vnedrenie-iso-9001')
 const [isoRate] = ratesFor(iso, services, details)
-const offer = `<section class="iso-offer" aria-labelledby="iso-title" data-rate="${isoRate.key}">
-  <div class="wrap iso-layout">
-    <div><h2 id="iso-title"><a href="${iso.path}" data-rate-name>${escape(isoRate.name)}</a></h2>
-      <p>Разработаем документы, проведём аудит и поможем пройти сертификацию.</p>
+const offer = `<section class="wrap iso-offer" aria-labelledby="iso-title" data-rate="${isoRate.key}">
+  <div class="iso-intro">
+    <h1 id="iso-title">Внедрение и&nbsp;сертификация ISO&nbsp;9001 в&nbsp;Беларуси</h1>
+    <div class="iso-marks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <p>Подготовим полный пакет документов и&nbsp;поможем пройти аудит.</p>
+    <ul>
+      <li>Для участия в&nbsp;тендерах</li>
+      <li>Для прохождения аттестации</li>
+      <li>Для повышения качества услуг</li>
+    </ul>
+  </div>
+  <div class="iso-terms">
+    <a class="iso-rate" href="${price}#${anchor(isoRate.key)}">
+      <span data-rate-name>${escape(isoRate.name)}</span>
+      <strong data-rate-price>${escape(isoRate.amount)}</strong>
+    </a>
+    <div class="iso-time"><strong>7–15 дней</strong><span>с учётом сертификации</span></div>
+    <div class="iso-actions">
+      ${consult('Получить консультацию')}
+      <a href="${iso.path}">Подробнее об услуге${ic('next')}</a>
     </div>
-    <div class="iso-terms">
-      <a href="${price}#${anchor(isoRate.key)}" aria-describedby="iso-title"><strong data-rate-price>${escape(isoRate.amount)}</strong></a>
-      <span>7–15 дней с учётом сертификации</span>
-    </div>
-    <a class="text-link" href="${iso.path}">Как внедрить ISO 9001${ic('next')}</a>
   </div>
 </section>`
 
-const letterViewer = `<dialog class="viewer" aria-labelledby="letter-title">
-   <div class="viewer-bar"><span id="letter-title"></span><button data-zoom aria-label="Изменить масштаб" aria-pressed="false">${ic('zoom')}</button>
-   <button data-close aria-label="Закрыть">${ic('close')}</button></div>
-   <div class="scan"><img alt="Письмо клиента"></div>
-   <div class="viewer-nav"><button data-back aria-label="Предыдущее письмо">${ic('prev')}</button><span aria-live="polite"></span><button data-forward aria-label="Следующее письмо">${ic('next')}</button></div>
-  </dialog>`
-const caseLetter = reviews.find(r=>r.file==='29.webp')
-page(home,'Аттестация и сертификация в Беларуси','Сертификация, аттестация и лицензирование в Беларуси. Помогаем подрядчикам, производителям и импортёрам с 2013 года. Минск, проспект Победителей, 103.',home,
-  panorama+`<section class="wrap services" aria-labelledby="services" data-filter>
+const advantages = [
+  ['Реализация проектов в&nbsp;РБ, ЕС, РФ, США',128],
+  ['Многолетний опыт',147],
+  ['Узкая специализация',128],
+  ['Сильная команда специалистов',145]
+]
+const benefits = `<section class="wrap benefits" aria-labelledby="advantages-title">
+  <h2 id="advantages-title">Преимущества компании</h2>
+  <ul>${list(advantages,([label,width],i)=>`<li>
+    <img src="/assets/lecode/ico_m${i+1}.png" alt="" width="${width}" height="128">
+    <span>${label}</span>
+  </li>`)}</ul>
+</section>`
+page(home,'Консалтинг для строительства и производства','Сертификация, аттестация и лицензирование в Беларуси. Помогаем подрядчикам, производителям и импортёрам с 2013 года. Минск, проспект Победителей, 103.',home,
+  panorama+offer+benefits+`<section class="wrap services" aria-labelledby="services">
   <div class="between">
-    <h2 id="services" tabindex="-1">Услуги</h2>
-    ${filterBar('Найти услугу',[])}
-    <a class="text-link" href="${catalog}">Каталог с описаниями${ic('next')}</a>
+    <h2 id="services">Наши услуги</h2>
+    <a class="text-link" href="${catalog}" aria-label="Подробнее обо всех услугах">Подробнее${ic('next')}</a>
   </div>
-  ${serviceDirectory()}${empty}
-</section>`+offer+`
-<section class="wrap client-story">
-  <div><h2>Как мы помогли Витебскому мясокомбинату</h2>
-    <p>Предприятию нужны были два документа для строительных работ. Мы помогли подготовить материалы для <a href="${services[0].path}">свидетельства о технической компетентности</a> и <a href="${services[1].path}">аттестата соответствия</a>.</p>
-    <a class="text-link" href="${letters}">Все письма клиентов${ic('next')}</a>
-  </div>
-  <a class="case-scan" href="/assets/letters/${caseLetter.file}" data-letter="0">
-    <img src="/assets/letters/${caseLetter.file}" width="510" height="720" alt="" loading="lazy">
-    <span>${ic('zoom')}Читать отзыв <span>${escape(caseLetter.title)}</span></span>
-  </a>
+  <p>Консалтинг для строительства и производства. Помогаем компаниям пройти сертификацию, аттестацию и лицензирование в Беларуси и за рубежом.</p>
+  ${serviceDirectory()}
 </section>
-<div class="wrap company-links">
-  <p>С 2013 года помогаем компаниям в строительстве и производстве.</p>
-  <a class="text-link" href="${about}#history">История компании${ic('next')}</a>
-  <a class="text-link" href="${about}">О компании${ic('next')}</a>
+<section class="about"><div class="wrap about-grid">
+  <div class="about-photo"><img src="/assets/engineer.webp" alt="Инженер с чертежами на стройке" width="1536" height="1024" loading="lazy"></div>
+  <div class="about-info">
+    <h2>О компании LE’CODE</h2>
+    <p>С 2013 года помогаем строительным и производственным компаниям. Среди наших проектов есть объекты в Беларуси, России, Евросоюзе и США.</p>
+    ${btn(about,'О нас','file','outline')}${team.length ? ` <a class="text-link team-about" href="${about}#team">Наша команда${ic('next')}</a>` : ''}
+    <dl><div><dt>1 500<span>+</span></dt><dd>компаний-клиентов</dd></div><div><dt>12<span>+</span></dt><dd>лет в отрасли</dd></div></dl>
+    ${btn(letters,'Отзывы клиентов','message','outline')}
+  </div>
 </div>
+<details class="company-scope">
+  <summary class="wrap">Подробнее о работе LE’CODE${ic('down')}</summary>
+  ${originalHome(services)}
+</details></section>
 <section class="wrap block news">${heading('Новости и законодательство',archive,'Все новости','file')}
   <div class="news-grid">${list(news.slice(0,3),n=>newsCard(n))}</div>
-</section>`+letterViewer+cta())
+</section>`+cta())
 page(catalog,'Услуги','18 направлений консалтинга для строительных и производственных организаций, импортёров и экспортёров.',catalog,
-  top('Услуги','Ищите по названию, виду работ или сокращению. Например, «сварка», «МЧС» или «СТК».',`<a class="text-link" href="${price}">${ic('file')}Прайс-лист</a>`)+
+  top('Услуги','Выберите направление или найдите нужную услугу по названию.',`<a class="text-link" href="${price}">${ic('file')}Прайс-лист</a>`)+
   `<div class="wrap inside service-catalog" data-filter>${filterBar('Найти услугу',[['','Все направления'],...groups.map(g=>[g.id,g.title])])}
     ${serviceDirectory(true)}${empty}</div>`+cta())
 {
@@ -277,6 +285,12 @@ page(catalog,'Услуги','18 направлений консалтинга д
   </div>`)
 }
 const descriptions = new Map(prices.flatMap(group=>group.rows).map(([symbol,,text],k)=>[code(k+1),[symbol,text]]))
+const letterViewer = `<dialog class="viewer" aria-labelledby="letter-title">
+   <div class="viewer-bar"><span id="letter-title"></span><button data-zoom aria-label="Изменить масштаб" aria-pressed="false">${ic('zoom')}</button>
+   <button data-close aria-label="Закрыть">${ic('close')}</button></div>
+   <div class="scan"><img alt="Письмо клиента"></div>
+   <div class="viewer-nav"><button data-back aria-label="Предыдущее письмо">${ic('prev')}</button><span aria-live="polite"></span><button data-forward aria-label="Следующее письмо">${ic('next')}</button></div>
+  </dialog>`
 for(const s of [...services,...details]){
   const r=s.original, i=s.parent??services.indexOf(s), parent=services[i]
   const targetPrices=ratesFor(s,services,details)
@@ -299,38 +313,29 @@ for(const s of [...services,...details]){
 }
 const priceData=wpPrices(prices)
 let position=0
-const priceAliases = {
-  LC01:'СТК СПК', LC02:'СТК СПК', LC03:'СТК СПК', LC05:'ТР ТС ЕАЭС ЕАС',
-  LC07:'сварка WPS WPQR', LC08:'СТ1 СТ-1', LC11:'ИТР Белстройцентр',
-  LC12:'ISO ИСО 17025', LC13:'ISO ИСО 17025', LC14:'ТУ', LC15:'ТР',
-  LC16:'СУОТ ISO 45001', LC17:'экология', LC18:'ИСО СМК', LC19:'охрана',
-  LC20:'пожарная безопасность', LC21:'приборы СИ', LC22:'лицензия',
-  LC23:'ВЭД', LC24:'ВЭД', LC25:'ВЭД', LC26:'РФ', LC27:'РФ', LC28:'ИТР кадры'
-}
 function priceLine(row,group) {
   const {key,name,amount}=rates.get(code(++position))
-  const [,summary]=descriptions.get(key)
-  const keywords=[priceAliases[key],row.title,row.desc,prices[group].title].join(' ')
-  const scope = {LC06:'ТР 2009/013/BY',LC18:'СТБ ИСО 9001-2015 / ISO 9001:2015',LC23:'Россия и Китай'}[key]
-  return `<div class="price-row" data-filter-item data-group="${group}" data-keywords="${escape(keywords)}" data-rate="${key}" id="${anchor(key)}">
+  // Long original labels preserve qualifications such as the applicable regulation.
+  const scope=!row.repeat && !row.shortTitle.includes(row.title) ? row.title : ''
+  return `<div class="price-row" data-filter-item data-group="${group}" data-rate="${key}" id="${anchor(key)}">
      <div><a data-rate-name href="${priceTarget({...row,key},services)}">${escape(name)}</a>
-       ${scope?`<small class="rate-scope">${scope}</small>`:''}
+       ${scope?`<small class="rate-scope">${escape(scope)}</small>`:''}
        ${row.sub?`<small class="rent">${escape(row.sub)} оплачивается отдельно</small>`:''}</div>
-     <p>${escape(summary)}</p>
+     <p>${escape(row.desc||'Комплект инструментов и оборудования для лицензии МЧС.')}</p>
      <strong data-rate-price>${escape(amount)}</strong></div>`
 }
 page(price,'Прайс-лист','Стоимость услуг ООО «ЛЕКОД» в белорусских рублях. Сертификация, лицензирование, ВЭД, подбор персонала.',price,
-  top('Прайс-лист','«От» — начальная цена. Без «от» — фиксированная.',`<button class="btn outline" data-print>${ic('print')}Распечатать</button>`)+
-  `<div class="wrap inside rate-directory" data-filter>
-  <p class="fees">Отдельно оплачиваются пошлины, выдача документов, услуги нотариуса, переводчика и госорганов.</p>
-  ${filterBar('Поиск по прайсу',[['','Все разделы'],...prices.map((g,i)=>[i,g.title])])}
+  top('Прайс-лист','Цены указаны в белорусских рублях (BYN).',`<button class="btn outline" data-print>${ic('print')}Распечатать</button>`)+
+  `<div class="wrap inside" data-filter>
+  ${filterBar('Найти услугу в прайсе',[['','Все разделы'],...prices.map((g,i)=>[i,g.title])])}
   <div class="price-labels">${priceData.titles.map(t=>`<span>${escape(t)}</span>`).join(" ")}</div>
-  ${list(priceData.blocks,(g,k)=>`<section class="prices" data-section><h2>${escape(prices[k].title)}</h2>
+  ${list(priceData.blocks,(g,k)=>`<section class="prices" data-section><h2>${escape(g.label)}</h2>
     <div class="price-list">${list(g.rows,row=>priceLine(row,k))}</div>
    </section>`)}
-  ${empty}</div>`+cta())
-page(archive,'Новости и законодательство','Архив новостей и изменений законодательства Беларуси в сфере строительства, сертификации и производства за 2013–2026 годы.',archive,
-  top('Новости и законодательство','Информация отражает положение дел на дату каждой публикации.')+
+  ${empty}<div class="note"><p>${escape(priceData.notes[0])}</p>
+  <details><summary>Дата исходного прайса</summary><p>${escape(priceData.notes[1])}</p></details></div></div>`+cta())
+page(archive,'Новости / Законодательство','Архив новостей и изменений законодательства Беларуси в сфере строительства, сертификации и производства за 2013–2026 годы.',archive,
+  top('Новости / Законодательство','Информация отражает положение дел на дату каждой публикации.')+
   `<div class="wrap inside" data-filter>${filterBar('Поиск по новостям',[['','Все годы'],...Array.from(new Set(news.map(n=>n.date.slice(0,4))),y=>[y,y])])}
   <div class="news-grid">${list(news,n=>newsCard(n,true))}</div>${empty}</div>`+cta())
 for(const [index,n] of news.entries()){
@@ -349,7 +354,7 @@ for(const [index,n] of news.entries()){
   </div></div>`+cta())
 }
 page(letters,'Отзывы клиентов','46 благодарственных писем клиентов LE’CODE. Оригиналы отзывов о сопровождении аттестации, сертификации и лицензирования.',letters,
-  top('Отзывы клиентов','Письма клиентов можно открыть и увеличить.')+
+  top('Отзывы','Нажмите на письмо, чтобы прочитать его целиком.')+
   `<div class="wrap inside" data-filter>${filterBar('Найти компанию',[])}
   <div class="letters">${list(reviews,(r,i)=>`<button class="letter" data-filter-item data-letter="${i}"><span class="paper"><img loading="lazy" src="/assets/letters/${r.file}" alt="">${ic('zoom')}</span><span>${escape(r.title)}</span></button>`)}</div>${empty}</div>
   ${letterViewer}`+cta())
@@ -358,18 +363,18 @@ const route='https://yandex.by/maps/?rtext=~53.93514%2C27.49469'
 page(contact,'Контакты',location+'. ООО «ЛЕКОД». Телефоны, электронная почта, мессенджеры и схема проезда.',contact,
   top('Контакты','',teamLink)+`<div class="wrap inside">
   <div class="contact-grid">
-   <div><h2>ООО «ЛЕКОД»</h2><p>220020, г. Минск, пр. Победителей, д. 103, офис 207<br>Бизнес-центр «Виктория Олимп», 2 этаж</p>
-    <div class="contact-block">${ic('phone')}<div><span class="contact-kind">тел/факс:</span> ${tel('+375 (17) 308 70 91')} <span class="extra-numbers">(${['92','93','94'].map(n=>`<a href="tel:+3751730870${n}" aria-label="+375 (17) 308 70 ${n}">${n}</a>`).join(', ')})</span></div></div>
-    <div class="contact-block">${ic('phone')}<div><span class="contact-kind">тел:</span> ${tel('+375 (17) 308 72 93')} <span class="extra-numbers">(${['94','95'].map(n=>`<a href="tel:+3751730872${n}" aria-label="+375 (17) 308 72 ${n}">${n}</a>`).join(', ')})</span></div></div>
+   <div><h2>ООО «ЛЕКОД»</h2><p>220020, г. Минск, пр. Победителей, д. 103, офис 207<br>Бизнес -центр «Виктория Олимп», 2 этаж</p>
+    <div class="contact-block">${ic('phone')}<div><span class="contact-kind">тел/факс:</span> ${tel('+375 (17) 308 70 91')} <span class="extra-numbers">(${['92','93','94'].map(n=>`<a href="tel:+3751730870${n}">${n}</a>`).join(', ')})</span></div></div>
+    <div class="contact-block">${ic('phone')}<div><span class="contact-kind">тел:</span> ${tel('+375 (17) 308 72 93')} <span class="extra-numbers">(${['94','95'].map(n=>`<a href="tel:+3751730872${n}">${n}</a>`).join(', ')})</span></div></div>
     ${list(['+375 (29) 1 704 704','+375 (29) 130 99 00'],(n,i)=>`<div class="contact-block">${ic('message')}<div><span class="contact-kind">моб:</span> ${tel(n)}<div class="channels"><a href="${telegram(i)}">Telegram</a><a href="${viber(i)}">Viber</a></div></div></div>`)}
     <div class="contact-block">${ic('mail')}<div><span class="contact-kind">e-mail:</span> <a href="mailto:${email}">${email}</a></div></div>
     <p>УНП 191900744</p>
    </div>
    <div><img class="office" alt="Вход в бизнес-центр «Виктория Олимп»" src="/assets/office.webp" width="608" height="391">
-    <div class="route">${btn(route,'Маршрут в Яндекс Картах','pin','primary')}<button class="btn outline" data-copy="${location}">${ic('copy')}<span>Скопировать адрес</span></button></div>
+    <div class="route">${btn(route,'Построить маршрут','pin','primary')}<button class="btn outline" data-copy="${location}">${ic('copy')}<span>Скопировать адрес</span></button></div>
    </div>
   </div>
-  <h2 class="map-heading">Схема расположения офиса</h2>
+  <h2 class="map-heading">СХЕМА РАСПОЛОЖЕНИЯ</h2>
   <iframe title="Офис LE’CODE на Яндекс Картах" loading="lazy" class="map" src="https://yandex.ru/map-widget/v1/?scroll=false&amp;source=constructor-api&amp;um=constructor%3A_eDpn6NEyuQHIlsBGXF5wdEFh-6t_SSy"></iframe>
   ${teamSection}</div>`)
 const urls=[...pages].filter(path=>canonicalPath(path)===path).map(p=>`<url><loc>${SITE+p}</loc></url>`).join('\n')

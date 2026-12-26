@@ -1236,8 +1236,8 @@
     "words": 544,
     "source_sha256": "d008981eeaab48d22ca955005f2df8ab565453986ff24d198a215f66b30a20c6",
     "old_html": true,
-    "archive_text": true,
-    "current_prices": true
+    "special_words": true,
+    "special_punctuation_in_order": true
   },
   {
     "id": 30,
@@ -1247,8 +1247,9 @@
     "words": 234,
     "source_sha256": "f2308372ba95b4f0e2f1dd370e778342efdde186d2694867099986c354d9ba88",
     "old_html": true,
-    "archive_text": true,
-    "home_directory": true
+    "removed_benefit": "Любим своё дело",
+    "special_words": true,
+    "special_punctuation_in_order": true
   },
   {
     "id": 20,
