@@ -197,7 +197,7 @@ const panorama = `<div class="minsk">
     <img src="/assets/lecode/minsk.webp" width="1774" height="887" alt="Панорама Минска с Национальной библиотекой Беларуси на закате" fetchpriority="high">
   </picture>
   <div class="wrap skyline-copy">
-    <h1>Аттестация и&nbsp;сертификация в&nbsp;Беларуси</h1>
+    <h1>Лекод&nbsp;— Аттестация и&nbsp;сертификация в&nbsp;Беларуси</h1>
     <p>Готовим документы для строительных компаний, производителей и&nbsp;импортёров.</p>
   </div>
 </div>`
