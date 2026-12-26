@@ -1,0 +1,139 @@
+.company-intro,.history-heading,.history-controls,.company-actions,.company-details summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.company-page .crumbs{padding-bottom:24px}
+.company-intro{flex-wrap:wrap}
+.company-intro a,.company-actions a{color:#80400c;gap:6px;min-height:44px}
+.company-intro h1{font-size:clamp(2.25rem,4vw,3.6rem)}
+.company-page #team{margin-top:24px;padding:0;border:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 18px}
+.company-page #team-title{font-size:clamp(1.25rem,1.8vw,1.5rem);letter-spacing:-.026em}
+.company-page .team-note{font-size:.875rem;margin:0}
+.company-page .team-grid{width:100%;margin-top:16px}
+.company-page #team+#history{margin-top:clamp(56px,7vw,100px);border-top:1px solid var(--line);padding-top:clamp(30px,4.2vw,64px)}
+.company-intro+#history{margin-top:36px}
+.history-controls{gap:10px}
+.history-controls button{
+  width:46px;height:46px;border-radius:50%;border:1px solid #c7c7c7;display:grid;place-items:center
+}
+.history-controls .i,.company-intro .i{stroke-width:2}
+.history-controls button:disabled{opacity:.36;cursor:default}
+.history-controls button:enabled:hover{background:var(--accent);border-color:var(--accent);color:#161616}
+
+/* The fine graduation marks echo the ruler in the LE’CODE wordmark. */
+.history-years{
+  --step:calc(100% / 7);--progress:0%;display:flex;position:relative;
+  margin:24px 0 26px;isolation:isolate
+}
+.history-years::before,.history-years::after{
+  content:"";position:absolute;z-index:-1;inset-inline:calc(var(--step)/2);pointer-events:none
+}
+.history-years::before{
+  bottom:16px;height:2px;
+  background:linear-gradient(to right,var(--accent) var(--progress),#ced0d1 var(--progress))
+}
+.history-years::after{
+  bottom:6px;height:10px;
+  background:repeating-linear-gradient(to right,#b9bbbd 0 1px,transparent 1px 10%) 0 0 / calc(100% / 6) 100%
+}
+.history-years button{
+  flex:1 1 0;min-width:0;position:relative;padding:4px 0 35px;line-height:1.3;
+  font-size:clamp(1.02rem,1.45vw,1.35rem);font-weight:690;color:#666;letter-spacing:-.028em
+}
+.history-years button::after{
+  content:"";position:absolute;bottom:11px;left:50%;transform:translateX(-50%);
+  border-radius:50%;width:12px;height:12px;border:2px solid #87898b;background:white;box-sizing:border-box
+}
+.history-years button[aria-selected=true],.history-years button:hover{color:#8b4100;font-weight:800}
+.history-years button[aria-selected=true]::after{
+  width:18px;height:18px;bottom:8px;background:var(--accent);border:3px solid white;box-shadow:0 0 0 2px var(--accent)
+}
+.history-years button:hover::after{border-color:var(--accent)}
+.history-stories{display:grid;gap:20px}
+.history-years:not([hidden])+.history-stories{touch-action:pan-y pinch-zoom}
+.milestone{
+  display:grid;grid-template-columns:1fr 1fr;align-items:stretch;background:#f4f5f5;
+  border-radius:16px;isolation:isolate;overflow:hidden;min-height:clamp(345px,31vw,420px)
+}
+.milestone:focus-visible{outline:3px solid #ae4b00;outline-offset:4px}
+.history-years:not([hidden])+.history-stories .milestone{animation:appear .25s ease-out}
+.story-copy{grid-area:1/1;align-self:center;padding:clamp(28px,3.65vw,56px) 4% clamp(28px,3.65vw,56px) clamp(28px,3.65vw,56px)}
+.story-copy time{display:block;font-size:clamp(3.6rem,6vw,5.8rem);line-height:1.04;letter-spacing:-.068em;font-weight:800;color:#d76400}
+.story-copy h3{font-size:clamp(1.45rem,2.2vw,2.05rem);line-height:1.16;letter-spacing:-.036em;margin:17px 0 12px}
+.story-copy p,.company-summary p,.company-practices p{line-height:1.56;color:#4d5052;font-size:clamp(1rem,1.2vw,1.09rem);text-wrap:pretty}
+.story-copy a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#803c00;font-weight:730;margin:15px 0 -8px}
+.story-copy a:hover{text-decoration:underline;text-underline-offset:4px}
+.story-copy a .i,.company-actions .i{width:17px;stroke-width:2}
+.story-visual{grid-area:1/2;position:relative;overflow:hidden}
+.story-visual>img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.story-visual:not(.story-letters)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f4f5f5,transparent 26%)}
+.story-letters{background:linear-gradient(120deg,#f4f5f5 10%,#dad9d7)}
+.story-letters img{width:40%;height:auto;inset:auto auto -8% 9%;box-shadow:0 3px 19px #40342036;transform:rotate(-11deg)}
+.story-letters img:nth-child(2){left:49%;bottom:-1%;transform:rotate(12deg)}
+.story-letters img:nth-child(3){left:20%;bottom:1%;transform:rotate(-5deg)}
+.story-letters img:nth-child(4){left:36%;bottom:-4%;transform:rotate(6deg)}
+#company-info{margin-top:clamp(52px,6vw,90px)}
+.company-summary{display:grid;grid-template-columns:1.8fr 1fr;gap:8%;align-items:center}
+.company-summary h2{margin-bottom:16px}
+.company-count{border-left:2px solid var(--accent);padding-left:clamp(24px,3vw,50px);max-width:36ch}
+.company-count strong{display:block;font-size:clamp(2.8rem,4.4vw,4rem);line-height:1.15;font-weight:780;color:var(--ink);letter-spacing:-.05em;margin-bottom:6px}
+.company-count span{color:var(--accent)}
+.company-practices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;margin-top:44px}
+.company-practices a{border-top:1px solid var(--line);padding:28px 0 36px}
+.company-practices .drawing{width:45px;height:45px}
+.company-practices h3{display:flex;align-items:center;gap:6px;justify-content:space-between;margin:15px 0 10px}
+.company-practices a:hover h3,.company-details summary:hover{color:#81400c}
+.company-practices .i{width:18px;stroke-width:2.4;color:#ac5100}
+.company-practices p{font-size:1rem}
+.company-details{border-block:1px solid var(--line)}
+.company-details summary{font-size:1.08rem;line-height:1.35;font-weight:720;margin:0;color:var(--ink);padding:21px 0;list-style:none}
+.company-details summary::-webkit-details-marker{display:none}
+.company-details[open] summary .i{transform:rotate(180deg)}
+.company-details article{max-width:82ch}
+.company-details .original{margin:6px 0 24px}
+.company-actions{margin-top:32px;justify-content:flex-start;gap:14px 32px;flex-wrap:wrap}
+@media(max-width:900px){
+  .company-practices{grid-template-columns:1fr;gap:0}
+  .company-practices a{display:grid;grid-template-columns:42px 1fr;column-gap:16px;padding:23px 0}
+  .company-practices .drawing{grid-row:1/3;width:100%;height:auto}
+  .company-practices h3{margin:0 0 6px}
+  .company-practices p{grid-column:2}
+  .story-copy{padding:27px 9px 30px 25px}
+}
+@media(max-width:760px){
+  .company-page .crumbs{padding-bottom:15px}
+  .company-intro{gap:8px}
+  .company-intro h1{font-size:2rem}
+  .company-intro a{font-size:.91rem;gap:4px}
+  .company-page #team{margin-top:14px}
+  .company-page #team-title{font-size:1.15rem}
+  .company-page .team-note{font-size:.82rem}
+  .company-page .team-grid{margin-top:11px}
+  .history-heading h2{font-size:clamp(1.35rem,5.9vw,1.8rem);text-wrap:pretty}
+  .history-controls{gap:6px}
+  .history-controls button{width:42px;height:42px}
+  .history-years{margin:17px 0 11px}
+  .history-years button{font-size:clamp(.84rem,3.65vw,1rem);padding-bottom:29px}
+  .history-years::after{background-size:calc(100% / 2) 100%;height:7px;bottom:9px}
+  .milestone{grid-template-columns:1fr;grid-template-rows:clamp(146px,47vw,260px) auto;min-height:0;border-radius:12px}
+  .story-visual{grid-area:1/1}
+  .story-visual:not(.story-letters)::after{background:linear-gradient(0deg,#f4f5f5,transparent 14%)}
+  .story-copy{grid-area:2/1;padding:17px 20px 27px}
+  .story-copy time{font-size:2.85rem}
+  .story-copy h3{font-size:1.34rem;margin:9px 0}
+  .story-copy a{margin-top:10px;font-size:.95rem}
+  .company-summary{display:block}
+  .company-count{margin-top:25px;padding-left:18px}
+  .company-practices{margin-top:30px}
+  .company-practices a{grid-template-columns:32px 1fr;column-gap:12px}
+  .company-practices p{font-size:.95rem}
+  .company-details summary{font-size:1rem}
+  .company-actions{justify-content:space-evenly;gap:12px}
+  .company-actions .btn{width:100%}
+}
+@media print{
+  .history-years,.history-controls,.company-intro a,.company-actions{display:none}
+  .history-stories .milestone[hidden],.history-stories .milestone{display:block!important;min-height:0;break-inside:avoid}
+  .story-copy{padding:10px 0}
+  .story-copy time{font-size:1.5rem}
+  .story-visual{display:none}
+}
