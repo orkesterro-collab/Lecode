@@ -21,7 +21,7 @@ for (const btn of controls) {
   })
 }
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.head button[aria-controls],.drawer,.mega,.floating') || e.target.closest('.drawer a')) collapse()
+  if(!e.target.closest('.head button[aria-controls],.drawer,.mega') || e.target.closest('.drawer a')) collapse()
 })
 document.addEventListener('focusin',e=>{
   if(!e.target.closest('.header')) collapse()
