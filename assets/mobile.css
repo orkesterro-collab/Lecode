@@ -38,26 +38,31 @@
   .iso-time span{font-size:.78rem;line-height:1.25;margin-top:3px}
   .iso-actions{grid-column:1/-1;gap:5px;margin:0}
   .iso-actions a{font-size:.94rem;min-height:44px}
-  .services>p{font-size:1rem;margin:12px 0 22px}
-  .services .service-grid{gap:0}
-  .services .service-card{border:0;border-top:1px solid var(--line);border-radius:0;min-height:66px;padding:13px 0;gap:12px}
-  .services .drawing,.services .directory-link>.i-find{width:31px;height:31px}
-  .services .directory-link{border:1px solid #f4d7b8;margin-top:10px;padding-inline:16px;border-radius:8px}
+  .services{display:flex;flex-direction:column}
+  .services .between{flex-wrap:wrap;gap:0 10px;margin-bottom:12px}
+  .services .text-link{font-size:.94rem;gap:5px}
+  .services>p{order:1;font-size:.96rem;margin:18px 0 0}
+  .service-directory{--inset:15px;gap:12px}
+  .group-title{min-height:60px;gap:10px;padding-block:12px;font-size:1.1rem}
+  .group-title .drawing{width:32px;height:32px}
+  .service-entry{font-size:.98rem;gap:8px;min-height:46px;padding-block:10px}
+  .detailed .service-entry{padding-block:14px}
+  .service-entry p{margin-top:6px}
+  .company-scope{margin-top:24px}
+  .company-scope summary{font-size:1rem;padding-block:14px}
+  .page-intro .between:has(.text-link){flex-direction:row;align-items:center;gap:12px}
+  .service-catalog select{padding-left:12px;padding-right:38px}
+  .service-catalog .select .i{right:12px}
+  @media (max-width:670px){
+    .service-directory{grid-template-columns:1fr}
+  }
   .benefits{padding:28px 0}
   .benefits h2{font-size:clamp(1.35rem,5.8vw,1.7rem)}
   .benefits ul{margin-top:24px;gap:22px 6px}
   .benefits li{font-size:.86rem;line-height:1.32;gap:10px;overflow-wrap:anywhere}
   .benefits img{height:clamp(52px,13vw,70px)}
   .cta::before{height:53px;background-size:auto 216px;margin-bottom:30px}
-  .service-grid,.news-grid{grid-template-columns:1fr}
-  .service-card{flex-direction:row;align-items:center;gap:16px;padding:20px 15px;min-height:98px}
-  .service-card .drawing{width:41px;height:41px}
-  .service-card>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}
-  .service-card h3{max-width:none;font-size:1.03rem}
-  .service-card>.i{position:static;margin-left:auto;padding:2px;background:none;width:20px;height:20px}
-  .full .service-card{align-items:flex-start}
-  .full .service-card>.i{margin-top:6px}
-  .full .service-card p{margin:8px -19px 0 0;line-height:1.46}
+  .news-grid{grid-template-columns:1fr}
   .about{padding:40px 0 46px}
   .about-grid{display:flex;flex-direction:column-reverse;gap:28px}
   .about-info{padding:0}
@@ -128,9 +133,6 @@
   .benefits li{font-size:.94rem}
 }
 @media screen and (max-width:370px){
-  .service-card{gap:10px;padding:17px 11px}
-  .service-card h3{font-size:1rem}
-  .service-card .drawing{width:35px;height:35px}
   .section-title .text-link .i{display:none}
   .about-info dl{gap:8%}
   .consult .btn .i{display:none}
