@@ -129,6 +129,13 @@ def run():
         if opts.source_only:
             continue
         page=opts.dist/target.strip('/')/'index.html'
+        if uid==20:
+            entry['target']=None
+            if page.exists():
+                fail('retired_page','retired partner page is still published')
+            else:
+                ok('retired_page')
+            continue
         if not page.is_file():
             fail('new_page','file missing '+str(page))
             continue

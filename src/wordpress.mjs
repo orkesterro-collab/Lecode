@@ -3,8 +3,10 @@ const read=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'))
 const records=[1,2,3,4,5].flatMap(n=>read('../data/wordpress/part-'+n+'.json'))
 export const redirects=read('../deploy/redirects.json')
 export const byId=new Map(records.map(item=>[item.id,item]))
-export const atPath=new Map(records.filter(item=>item.id!==1949).map(item=>[item.path,item]))
-if(byId.size!==98 || atPath.size!==97)throw Error('Incomplete WordPress dataset')
+// Keep the retired page and duplicate reviews in the source archive only.
+const archivedIds = new Set([20,1949])
+export const atPath=new Map(records.filter(item=>!archivedIds.has(item.id)).map(item=>[item.path,item]))
+if(byId.size!==98 || atPath.size!==96)throw Error('Incomplete WordPress dataset')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function restore(services,details,news,reviews){
   const servicePaths=new Set()

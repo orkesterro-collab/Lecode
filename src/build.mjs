@@ -31,7 +31,7 @@ const brand = `<a class="brand" href="/" aria-label="LE’CODE — главна�
 const canonicalPath = path => path === byId.get(1224).path ? byId.get(1230).path : path
 const pages = new Set()
 restore(services,details,news,reviews)
-const secondary = [['/o-nas/','О нас'],['/partneryi/','Партнеры']]
+const secondary = [['/o-nas/','О нас']]
 const destinations = new Map([...news,...services,...details].map(s=>[new URL(s.source).pathname,s.path]))
 for (const [p] of [...navigation,...secondary]) destinations.set(p,p)
 destinations.set('/20-08-2012-novyie-pravila-sertifikatsiya-rabot-i-uslug-v-stroitelstve/',services[2].path)
@@ -106,8 +106,7 @@ function output(path,html) {
   writeFileSync(folder+'index.html',relative.replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,''))
 }
 function page(path,title,description,active,body,photo){
-  const extra = photo ? '<link rel="stylesheet" href="/assets/attestation.css"><script defer src="/assets/attestation.js"></script>'
-    : path==='/partneryi/' ? '<link rel="stylesheet" href="/assets/partners.css">' : ''
+  const extra = photo ? '<link rel="stylesheet" href="/assets/attestation.css"><script defer src="/assets/attestation.js"></script>' : ''
   const headline = path==='/' ? "LE'CODE | Консалтинговая компания" : title+" | LE'CODE"
   const org={'@context':'https://schema.org','@type':'Organization',name:'ООО «ЛЕКОД»',url:SITE,logo:assetBase+logoPath,telephone:phone,email, address:{'@type':'PostalAddress',streetAddress:'пр. Победителей, 103, офис 207',postalCode:'220020',addressLocality:'Минск',addressCountry:'BY'}}
   const schema = photo ? {'@context':'https://schema.org','@type':'Service',name:title,description,url:SITE+path,
@@ -248,54 +247,11 @@ page(catalog,'Услуги','18 направлений консалтинга д
   top('Услуги','Выберите направление или найдите нужную услугу по названию.',`<a class="text-link" href="${price}">${ic('file')}Прайс-лист</a>`)+
   `<div class="wrap inside service-catalog" data-filter>${filterBar('Найти услугу',[['','Все направления'],...groups.map(g=>[g.id,g.title])])}
     ${serviceDirectory(true)}${empty}</div>`+cta())
-// Keep the original company names, address lines and contact details in source order.
-function partnerDirectory(r){
-  const lines=r.html.split(/<br\s*\/>|<\/p>/i).map(v=>v.replace(/<[^>]+>/g,'').trim()).filter(Boolean)
-  if(lines.length!==15 || lines[1]!=='Fincom.LT, UAB' || lines[8]!=='Impera Consulting GmbH')
-    throw Error('Review partner layout after changing the source contacts')
-  const companies=[
-    {country:'lt', info:lines.slice(0,7), fields:['phone','print','mail'], logo:'/assets/lecode/fincom.png', archive:true},
-    {country:'ch', info:lines.slice(7), fields:['phone','mail','globe'], archive:false}
-  ]
-  return `<div class="partner-grid" data-original="${r.id}">${list(companies,({country,info,fields,logo,archive})=>{
-    const [place,name,street,...rest]=info
-    const values=rest.splice(-fields.length)
-    const brand=logo
-      ? `<img src="${logo}" width="207" height="47" alt=""><span class="partner-legal">${escape(name)}</span>`
-      : escape(name).replace(/ GmbH$/, ' <span class="partner-legal">GmbH</span>')
-    const entries=list(values,(raw,i)=>{
-      const field=fields[i]
-      const [,prefix,value]=raw.match(/^([^:]+:\s*)?(.+)$/)
-      const href=archive ? '' : field==='phone' ? dial(value) : field==='mail' ? 'mailto:'+value : ''
-      const label=prefix ? `<span class="${field==='print'?'partner-fax':'partner-prefix'}">${escape(prefix)}</span>` : ''
-      const content=label+escape(value)
-      return `<div class="partner-line">${ic(field)}${href?`<a href="${escape(href)}">${content}</a>`:`<span>${content}</span>`}</div>`
-    })
-    return `
-      <section class="partner partner-${country}" aria-labelledby="company-${country}">
-        <div class="partner-head">
-          <p class="partner-country"><span class="partner-flag" aria-hidden="true"></span>${escape(place.slice(0,-1))}<span class="partner-prefix">:</span></p>
-          <h2 id="company-${country}">${brand}</h2>
-        </div>
-        <address>
-          <div class="partner-line partner-location">${ic('pin')}<div><strong>${escape(street)}</strong><br>${escape(rest.join(' '))}</div></div>
-          <div class="partner-contacts" role="group" aria-label="${archive?'Архивные контакты':'Контакты'}">${entries}</div>
-        </address>
-      </section>`
-  })}</div>`
-}
-for(const [path,label] of secondary){
+{
+  const [path,label]=secondary[0]
   const r=atPath.get(path)
-  const about=path==='/o-nas/'
-  const desc=about?'ООО «ЛЕКОД» — консалтинг для строительных и производственных компаний. Услуги и квалификация специалистов.':'Зарубежные партнёры ООО «ЛЕКОД» в Литве и Швейцарии и их контактные данные.'
-  const related=links([...secondary,[catalog,'Услуги'],[letters,'Отзывы'],[contact,'Контакты']].filter(([url])=>url!==path).map(([url,title])=>({url,title})))
-  if(!about){
-    page(path,r.title,desc,path,`<div class="wrap inside partners">${crumbs(['',label])}
-      <h1>${escape(r.title)}</h1>
-      ${partnerDirectory(r)}
-      <aside class="partner-links"><h2>О компании</h2>${related}${consult()}</aside></div>`)
-    continue
-  }
+  const desc='ООО «ЛЕКОД» — консалтинг для строительных и производственных компаний. Услуги и квалификация специалистов.'
+  const related=links([[catalog,'Услуги'],[letters,'Отзывы'],[contact,'Контакты']].map(([url,title])=>({url,title})))
   page(path,r.title,desc,path,`<div class="wrap inside">${crumbs(['',label])}
     <div class="article-layout"><article><h1>${escape(r.title)}</h1>
     ${originalBlock(r)}</article><aside class="advice"><h2>О компании</h2>${related}${consult()}</aside></div></div>`)

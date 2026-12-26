@@ -1,5 +1,4 @@
 const paths = {
-  globe: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>',
   phone: '<path d="M6 3h2l2.5 5-2.4 2.2a14 14 0 0 0 5.7 5.7l2.2-2.4 5 2.5v2c0 2.4-1.9 3.5-4.2 3C10 19.7 4.3 14 3 7.2 2.5 4.9 3.6 3 6 3Z"/>',
   mail: '<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.8"/>',

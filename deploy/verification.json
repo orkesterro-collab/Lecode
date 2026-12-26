@@ -1254,14 +1254,11 @@
   {
     "id": 20,
     "url": "/partneryi/",
-    "target": "/partneryi/",
+    "target": null,
     "tokens": 72,
     "words": 46,
     "source_sha256": "3c5e3b03515c5a4efac7ec7e8ad2283535cee75b3e23dac0489add7e519463b9",
     "old_html": true,
-    "new_title": true,
-    "target_sha256": "3c5e3b03515c5a4efac7ec7e8ad2283535cee75b3e23dac0489add7e519463b9",
-    "target_tokens": 72,
-    "new_body": true
+    "retired_page": true
   }
 ]
