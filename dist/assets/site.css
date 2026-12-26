@@ -172,7 +172,7 @@ footer a:hover,.text-link:hover{text-decoration:underline;text-decoration-color:
 .price-row p{color:var(--muted)}
 .price-row:target{box-shadow:inset 4px 0 var(--accent);background:#fff6ed}
 .note,article p.note{background:#f6f6f7;border-left:3px solid var(--accent);padding:20px;font-size:1rem}
-.article-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(326px,29%);gap:8%;align-items:start}
+.article-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(326px,29%);column-gap:8%;align-items:start}
 article h1{font-size:clamp(2.2rem,3.25vw,3.3rem);line-height:1.15;text-wrap:pretty;overflow-wrap:anywhere}
 article time{display:block;margin-bottom:17px}
 article h2,.contact-grid h2,.other h2,.advice h2{font-size:clamp(1.5rem,2vw,2rem);letter-spacing:-.035em;line-height:1.25}
@@ -241,7 +241,7 @@ dialog::backdrop{background:#0e1219a6;backdrop-filter:blur(3px)}
   .nav{font-size:.97rem}
   .hero-copy p{max-width:428px}
   .hero-actions .btn{padding-inline:17px}
-  .article-layout{gap:5%}
+  .article-layout{column-gap:5%}
   .service-card{padding:24px}
   .letters{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
