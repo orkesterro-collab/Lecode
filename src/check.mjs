@@ -203,7 +203,7 @@ for (const [path, {tags,ids}] of pages) {
   const count = visible ? roster.length : 0
   check(portraits.length === count && tags.filter(t => t.class === 'team-card').length === count &&
     new Set(portraits.map(t => t.src)).size === count &&
-    portraits.every((t,i) => t.src.endsWith('/team/'+roster[i][0]+'.webp')),
+    portraits.every((t,i) => new URL(t.src, origin+path).pathname === '/assets/team/'+roster[i][0]+'.webp'),
     path, 'Проверьте карточки команды и порядок портретов')
 }
 for (const p of reachable) for (const next of pages.get(p)?.links ?? []) reachable.add(next)

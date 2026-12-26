@@ -2,6 +2,7 @@ import {serviceLanding, pagePhoto} from './service-landing.mjs'
 import {rates, code, ratesFor, anchor, priceTarget} from './rates.mjs'
 import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices, previewQueryScript } from './wordpress.mjs'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {icon as ic, drawing} from './icons.mjs'
 
@@ -14,6 +15,12 @@ const SITE = 'https://lecode.by'
 const demo = process.argv.includes('--pages')
 // Fictional profiles are only for the GitHub Pages preview.
 const team = demo ? read('team-demo') : []
+function portraitUrl(id) {
+  if (!/^\d{2}$/.test(id)) throw Error('Неизвестный номер портрета')
+  const path = `/assets/team/${id}.webp`
+  const version = createHash('sha256').update(readFileSync('dist'+path)).digest('hex').slice(0,10)
+  return `${path}?v=${version}`
+}
 const assetBase = demo ? 'https://orkesterro-collab.github.io/Lecode' : SITE
 const home = '/', catalog = '/category/services/', archive = '/category/news_laws/', price = '/prays-list/', contact = '/kontakti/', letters = '/otzyivyi/'
 const navigation = [[home,'Главная'],[catalog,'Услуги'],[price,'Прайс-лист'],[letters,'Отзывы'],[archive,'Новости'],[contact,'Контакты']]
@@ -42,7 +49,7 @@ const teamSection = team.length ? `
     <p class="team-note">Демоверсия. Все сотрудники вымышлены.</p>
     <ul class="team-grid" role="list">${list(team, ([id, surname, name, role]) => `
       <li class="team-card">
-        <img src="/assets/team/${escape(id)}.webp" alt="" width="544" height="680" loading="lazy" decoding="async">
+        <img src="${portraitUrl(id)}" alt="" width="544" height="680" loading="lazy" decoding="async">
         <h3><span>${escape(surname)}</span> ${escape(name)}</h3>
         <p class="team-role">${escape(role)}</p>
       </li>`)}
