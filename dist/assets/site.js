@@ -79,7 +79,7 @@ if(directory){
       item.hidden=!match
       if(match)count++
     })
-    for(const block of all('[data-section]')) block.hidden = !one('[data-filter-item]:not([hidden])',block)
+    for(const block of all('[data-section]',directory)) block.hidden = !one('[data-filter-item]:not([hidden])',block)
     one('.empty',directory).hidden=count>0
     one('.counter',directory).textContent='Показано '+count+' из '+items.length
   }
@@ -119,11 +119,13 @@ if(viewer){
     const target=visible[current]
     magnify(false)
     image.src=one('img',target).src
-    one('#letter-title').textContent=target.textContent
+    one('#letter-title').textContent=target.textContent.trim()
     one('.viewer-nav span').textContent=(current+1)+' / '+visible.length
     for(const btn of all('.viewer-nav button'))btn.hidden=visible.length<2
   }
-  all('[data-letter]').forEach(letter=>letter.addEventListener('click',()=>{
+  all('[data-letter]').forEach(letter=>letter.addEventListener('click',event=>{
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
     visible=all('[data-letter]:not([hidden])')
     current=visible.indexOf(letter)
     turn(0)

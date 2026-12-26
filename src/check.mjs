@@ -121,9 +121,8 @@ for (const file of files) {
   check(logos.length === 2 && logos.every(img => img.width === '2884' && img.height === '1016' && img.alt === 'LE’CODE'),
     path, 'Проверьте оригинальный логотип в шапке и подвале')
   if (path === '/') {
-    const benefits = byTag('img').filter(img => /\/lecode\/ico_m[1-5]\.png$/.test(img.src))
-    check(benefits.length === 4 && benefits.every((img,i) => img.src.endsWith('/ico_m'+(i+1)+'.png')),
-      path, 'Проверьте четыре преимущества компании')
+    check(byTag('a').some(t=>t.href==='./prays-list/') && byTag('a').some(t=>t.href==='./assets/letters/29.webp' && 'data-letter' in t),
+      path, 'Проверьте ссылки на прайс и письмо клиента')
     check(byTag('img').some(img=>img.src.endsWith('/lecode/minsk.webp')) && !tags.some(t=>'data-slide' in t),
       path, 'Проверьте статичную панораму Минска')
     const offers = tags.filter(t=>'data-rate' in t)
@@ -259,7 +258,7 @@ function directory(path) {
   return groups
 }
 check(JSON.stringify(directory('/'))===JSON.stringify(directory(main[1])),main[1],'На главной и в каталоге разные группы услуг')
-for (const [path, count] of [[main[1], services.length], [main[2], news.length], [main[3], reviews.length], [main[4], rows.length]]) {
+for (const [path, count] of [[main[0], services.length], [main[1], services.length], [main[2], news.length], [main[3], reviews.length], [main[4], rows.length]]) {
   const tags = pages.get(path)?.tags ?? []
   check(tags.filter(t => 'data-filter-item' in t).length === count && tags.some(t => t.type === 'search'), path, 'Проверьте число записей и поиск')
 }

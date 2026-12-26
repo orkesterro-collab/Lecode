@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {icon,drawing} from './icons.mjs'
+import {icon} from './icons.mjs'
 import {anchor} from './rates.mjs'
 import {attestation} from './attestation.mjs'
 
@@ -93,7 +93,7 @@ export function serviceLanding({s,photo,breadcrumbs,rows,price,priceLink,descrip
   const compact=s.title.length>37 || s.title.split(' ').some(t=>t.length>15)
   const heading=escape(s.title).replace(/ (в|и|по|для|на|к|о) /gu,' $1 ')
   const items=s.sections.find(section=>section.items.length).items
-  const label = rows.length>1?'Все цены':rows.length?'Стоимость':'Расчёт цены'
+  const label = rows.length>1?'Сравнить цены':rows.length?'Что входит':'Как считаем'
   const archiveNotice = [364,221].includes(id)
     ? 'В тексте сохранены архивные цены. Текущую стоимость уточняйте у специалиста или в прайсе.'
     : 'Справочный материал из архива LE’CODE. Требования и сроки могли измениться. Уточните их перед подачей документов.'
@@ -108,22 +108,24 @@ export function serviceLanding({s,photo,breadcrumbs,rows,price,priceLink,descrip
           <div><dt>${scope}</dt><dd${first?' data-start-price':''}>${cost}</dd></div>
           ${timing?`<div><dt>${timing[1]}</dt><dd>${timing[0]}</dd></div>`:''}
         </dl>
-        <div class="att-actions"><a class="btn primary" href="#zayavka"><span>Получить консультацию</span> ${arrow}</a>
-          <a class="btn outline" href="#stoimost">${label} ${icon('down')}</a></div>
+        <div class="att-actions"><a class="btn primary" href="#zayavka">${first?'Уточнить условия':'Запросить расчёт'}</a>
+          <a class="text-link" href="#stoimost">${label} ${icon('down')}</a></div>
       </div>
     </div>
   </section>
   <section class="wrap att-section" id="stoimost">
     <div class="section-title"><h2>${rows.length?'Стоимость услуг':'Как рассчитываем стоимость'}</h2><a class="text-link" href="${priceLink}">Прайс-лист ${arrow}</a></div>
-    ${rows.length?`<div class="att-prices count-${rows.length}">${render(rows,({name,key,amount})=>{
-      const [defaultIcon,summary]=data.ratesInfo?.[key]||descriptions.get(key)
-      const symbol=symbols[key]??defaultIcon
+    ${rows.length?`<div class="att-prices">${render(rows,({name,key,amount})=>{
+      const [,summary]=data.ratesInfo?.[key]||descriptions.get(key)
       return `<a class="att-rate" data-rate="${key}" href="${price}#${anchor(key)}">
-        ${drawing(symbol)}<h3 data-rate-name>${escape(name)}</h3>
+        <h3 data-rate-name>${escape(name)}</h3>
         <p>${escape(summary)}</p><div><strong data-rate-price>${escape(amount)}</strong>${arrow}</div></a>`
-    })}</div>`:`<div class="att-quote">${icon('file')}<p>${quoteBasis[id]} Согласуем объём работы и назовём стоимость до заключения договора.</p>
+    })}</div>`:`<div class="att-quote"><p>${quoteBasis[id]} Согласуем объём работы и назовём стоимость до заключения договора.</p>
       <a class="att-choose" href="#zayavka">Уточнить стоимость ${arrow}</a></div>`}
-    <p class="att-deadline">${deadlines[id]}</p>
+    <div class="att-schedule">
+      <p class="att-deadline">${deadlines[id]}</p>
+      ${rows.length?`<a class="att-choose" href="#zayavka">Уточнить цену и сроки ${arrow}</a>`:''}
+    </div>
     <div class="att-scope"><h2>${area}</h2>
       <ul>${render(items,x=>`<li>${escape(x)}</li>`)}</ul>
     </div>
@@ -132,15 +134,15 @@ export function serviceLanding({s,photo,breadcrumbs,rows,price,priceLink,descrip
   <div class="att-band"><div class="wrap att-section att-split">
     <section id="dokumenty">
       <h2>Что подготовить</h2>
-      <p>Выберите задачу. Для первой консультации достаточно кратких сведений, без сканов документов.</p>
+      <p>Выберите задачу, чтобы увидеть список. Для первой консультации сканы документов не нужны.</p>
       ${render(tasks,([id,name,items],i)=>`<details class="att-fold att-task" id="${id}" name="task"${i===0?' open':''}>
         <summary>${name}</summary>
         <ul>${render(items,s=>`<li>${s}</li>`)}</ul>
-        <a class="att-choose" href="#zayavka">Обсудить эту задачу ${arrow}</a>
+        <a class="att-choose" href="#zayavka">Выбрать задачу для запроса ${arrow}</a>
       </details>`)}
     </section>
     <section id="etapy"><h2>Как мы работаем</h2>
-      <ol class="att-steps">${render(data.steps,([heading,text],i)=>`<li><span aria-hidden="true">0${i+1}</span><div><h3>${escape(heading)}</h3><p>${escape(text)}</p></div></li>`)}</ol>
+      <ol class="att-steps">${render(data.steps,([heading,text])=>`<li><h3>${escape(heading)}</h3><p>${escape(text)}</p></li>`)}</ol>
     </section>
   </div></div>
   <section class="wrap att-section" id="otzyvy">
@@ -163,8 +165,8 @@ export function serviceLanding({s,photo,breadcrumbs,rows,price,priceLink,descrip
   </section>
   <section class="att-contact cta" aria-labelledby="zayavka">
     <div class="wrap att-split">
-      <div><h2 id="zayavka">Обсудим вашу задачу?</h2>
-        <p>Уточним, что нужно для начала работы, сколько времени займёт подготовка и во сколько она обойдётся.</p>
+      <div><h2 id="zayavka" tabindex="-1">Как уточнить стоимость и сроки</h2>
+        <p>Позвоните или напишите нам. Укажите, что хотите сделать и к какой дате нужен результат.</p>
         ${phoneLink}<a class="att-email" href="mailto:${email}">${email}</a>
       </div>
       <form class="att-form" hidden>
@@ -174,13 +176,14 @@ export function serviceLanding({s,photo,breadcrumbs,rows,price,priceLink,descrip
           ${id===798?'<option value="smeta">Рассчитать затраты на аттестацию</option>':''}
         </select>
         <label for="att-text">Подробности <span>по желанию</span></label>
-        <textarea id="att-text" rows="3" maxlength="320" placeholder="${escape(data.example)}"></textarea>
+        <textarea id="att-text" rows="3" maxlength="320" aria-describedby="att-example"></textarea>
+        <small id="att-example">${escape(data.example)}</small>
         <div class="att-actions">
           <a class="btn primary" data-channel="telegram" href="${telegram}" target="_blank" rel="noopener noreferrer">${icon('send')} В Telegram</a>
           <a class="btn outline" data-channel="mail" href="mailto:${email}">${icon('mail')} На почту</a>
           <button type="button" class="att-copy-btn">${icon('copy')} Скопировать</button>
         </div>
-        <small>Откроется черновик сообщения. Проверьте текст и отправьте его в выбранном приложении.</small>
+        <small>Откроется черновик. Отправьте его в приложении. Если текст не появился, скопируйте его кнопкой выше.</small>
         <output aria-live="polite"></output>
       </form>
       <noscript><a class="btn primary" href="${telegram}">Написать в Telegram</a></noscript>
@@ -196,7 +199,7 @@ export function serviceLanding({s,photo,breadcrumbs,rows,price,priceLink,descrip
         </article>
         <aside class="att-aside">
           <h3>Нужна консультация?</h3>
-          <a class="btn primary" href="#zayavka">Обсудить задачу ${arrow}</a>
+          <a class="btn primary" href="#zayavka">Подготовить запрос ${arrow}</a>
           ${phoneLink}
           <nav aria-label="На этой странице">
             <a href="#stoimost">Стоимость</a><a href="#dokumenty">Что подготовить</a>
@@ -218,7 +221,6 @@ const quoteBasis = {
   1768:'Уточним вид воды, источник, объём поставки и какие исследования уже проведены.'
 }
 
-const symbols={LC02:12,LC03:10,LC04:7,LC14:0,LC15:12,LC19:4,LC20:17,LC22:11,LC23:14,LC24:6,LC25:5,LC26:5}
 const deadlines={
   364:'Срок подготовки зависит от числа работ или групп продукции, наличия приборов и записей производственного контроля.',
   798:'На подготовку документов закладывайте от пяти дней. Рассмотрение заявления и экзамен специалиста занимают дополнительное время.',
