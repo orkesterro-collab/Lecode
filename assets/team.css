@@ -1,8 +1,4 @@
 /* Team links and profiles for the GitHub Pages preview. */
-.about-info p{margin-bottom:18px}
-.about-info .btn,.team-about{vertical-align:middle}
-.team-about{margin-inline-start:clamp(12px,2vw,24px)}
-.team-about .i{color:var(--accent)}
 .team-link{gap:6px;min-height:44px;color:#81400c}
 .team-link .i{stroke-width:2.2}
 .between:has(.team-link){flex-wrap:wrap;gap:4px 12px}
@@ -29,3 +25,13 @@
   .team-link{font-size:.94rem;gap:4px}
 }
 @media print{.team-link,#team{display:none}}
+
+.team-preview{width:100%}
+.team-preview summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:52px;list-style:none;margin:0;padding-block:12px;border-block:1px solid var(--line)}
+.team-preview summary::-webkit-details-marker{display:none}
+.team-preview summary span{margin:0}
+.team-preview #team-title{font-size:1.18rem;color:var(--ink);font-weight:720}
+.team-preview .i{margin-left:auto}
+.team-preview[open] .i{transform:rotate(180deg)}
+.team-preview h3 span{margin:0;font-weight:770}
+.team-preview summary:hover #team-title{color:#80400c}
