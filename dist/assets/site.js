@@ -62,28 +62,6 @@ function swipe(node,handler,canStart=()=>true) {
     start=null
   },{passive:true})
 }
-const hero=one('.hero')
-if(hero){
-  let current=0
-  const slides=all('.slide'), dots=all('[data-slide]')
-  function show(i) {
-    current=(i+slides.length)%slides.length
-    slides.forEach((slide,k)=>{
-      slide.hidden=k!==current
-      dots[k].setAttribute('aria-pressed',String(k===current))
-    })
-    one('[data-position]').textContent=String(current+1).padStart(2,'0')
-  }
-  dots.forEach((button,i)=>button.addEventListener('click',()=>show(i)))
-  all('[data-step]').forEach(btn=>btn.addEventListener('click',()=>show(current+Number(btn.dataset.step))))
-  swipe(hero,direction=>show(current+direction))
-  hero.addEventListener('keydown',e=>{
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      show(current+(e.key==='ArrowRight'?1:-1))
-      dots[current].focus({preventScroll:true})
-    }
-  })
-}
 const directory=one('[data-filter]')
 if(directory){
   const items=all('[data-filter-item]',directory)

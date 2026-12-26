@@ -19,30 +19,31 @@
   .section-title{margin-bottom:22px;gap:12px}
   .section-title .text-link{font-size:.93rem;gap:7px}
   .section-title .text-link .i{width:17px}
-  .hero-wrap{min-height:0;display:block;padding:25px 0}
-  .hero-copy{width:100%}
-  .hero .slide-1 .hero-heading,.hero .slide-2 .hero-heading{min-height:3.21em}
-  .eyebrow{font-size:clamp(.79rem,3.55vw,1rem);margin-bottom:13px;gap:9px}
-  .eyebrow::before{width:22px}
-  .hero-heading{font-size:clamp(2rem,10.6vw,3.44rem);line-height:1.07;letter-spacing:-.049em}
-  .hero-copy p{font-size:1rem;line-height:1.5;max-width:480px;margin:15px 0 19px}
-  .hero-actions{display:grid;grid-template-columns:1.65fr 1fr;gap:9px;max-width:435px}
-  .hero-actions .btn{line-height:1.25;min-height:49px;font-size:clamp(.875rem,3.55vw,1rem);padding:11px 5px;gap:6px;letter-spacing:-.025em}
-  .hero-actions .i{width:18px;height:18px}
-  .slide{display:flex;flex-direction:column-reverse;justify-content:space-between;min-height:0}
-  .hero .photo{position:relative;width:100%;height:clamp(184px,58vw,350px);clip-path:none}
-  .hero .photo img{object-position:60% 6%}
-  .hero .slide-0 .photo img{position:static;width:100%;transform:none;object-position:right center}
-  .hero .slide-1 .photo img{object-position:62% 0}
-  .photo::after{background:linear-gradient(0deg,#07080bb3,transparent 38%)}
-  .slider-tools{bottom:17px}
-  .slide-nav{gap:9px}
-  .slide-nav button{width:41px;height:41px;border-color:#fffb}
-  .slide-nav .i{width:19px;height:19px}
-  .markers,.markers>span:last-child{color:white}
-  .markers{font-size:.85rem;gap:9px}
-  .progress button{width:28px}
-  .progress button::before{background:#ffffff80}
+  .minsk{--tip:57%;--cut:14%;min-height:min(43vw,260px)}
+  .minsk img{width:60%;object-position:56% center}
+  .minsk p{font-size:clamp(1.22rem,5.8vw,2.18rem);line-height:1.2;font-weight:650;letter-spacing:-.045em;padding:20px 0}
+  .minsk p span{display:block}
+  .iso-offer{display:block;padding-block:22px 20px}
+  .iso-intro h1{font-size:clamp(1.31rem,6.25vw,2.1rem);line-height:1.16;text-wrap:balance}
+  .iso-marks{width:min(82%,302px);margin:14px 0}
+  .iso-intro p,.iso-intro ul{font-size:clamp(.92rem,4.1vw,1rem);line-height:1.44}
+  .iso-intro ul{margin-top:12px;gap:5px}
+  .iso-intro li{gap:11px}
+  .iso-terms{padding:18px 16px 9px;margin-top:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 8px}
+  .iso-rate{display:contents}
+  .iso-rate:focus-visible strong{outline:3px solid #ae4b00;outline-offset:3px}
+  .iso-rate [data-rate-name]{font-size:.91rem;grid-column:1/-1}
+  .iso-rate strong{align-self:center;font-size:clamp(1.31rem,6.1vw,1.85rem);text-wrap:balance}
+  .iso-time{border:0;border-left:1px solid #d9d9d8;padding:0 0 0 12px;display:flex;flex-direction:column;margin:0;gap:0}
+  .iso-time strong{font-size:1.1rem;line-height:1.16}
+  .iso-time span{font-size:.78rem;line-height:1.25;margin-top:3px}
+  .iso-actions{grid-column:1/-1;gap:5px;margin:0}
+  .iso-actions a{font-size:.94rem;min-height:44px}
+  .services>p{font-size:1rem;margin:12px 0 22px}
+  .services .service-grid{gap:0}
+  .services .service-card{border:0;border-top:1px solid var(--line);border-radius:0;min-height:66px;padding:13px 0;gap:12px}
+  .services .drawing,.services .directory-link>.i-find{width:31px;height:31px}
+  .services .directory-link{border:1px solid #f4d7b8;margin-top:10px;padding-inline:16px;border-radius:8px}
   .benefits{padding:28px 0}
   .benefits h2{font-size:clamp(1.35rem,5.8vw,1.7rem)}
   .benefits ul{margin-top:24px;gap:22px 6px}
@@ -58,7 +59,6 @@
   .full .service-card{align-items:flex-start}
   .full .service-card>.i{margin-top:6px}
   .full .service-card p{margin:8px -19px 0 0;line-height:1.46}
-  .all-mobile{display:flex;margin-top:18px}
   .about{padding:40px 0 46px}
   .about-grid{display:flex;flex-direction:column-reverse;gap:28px}
   .about-info{padding:0}
@@ -126,14 +126,9 @@
 }
 @media screen and (max-width:680px){
   .benefits ul{grid-template-columns:repeat(2,1fr)}
-  .benefits li:first-child{grid-column:1/-1}
-  .benefits li:first-child span{max-width:32ch}
   .benefits li{font-size:.94rem}
 }
 @media screen and (max-width:370px){
-  .eyebrow::before{display:none}
-  .hero-actions .i{display:none}
-  .hero-actions .btn{font-size:.838rem}
   .service-card{gap:10px;padding:17px 11px}
   .service-card h3{font-size:1rem}
   .service-card .drawing{width:35px;height:35px}

@@ -95,7 +95,8 @@ def run():
         uid=post['id']
         url=urlsplit(post['link']).path
         target=DEST_OVERRIDE.get(uid,url)
-        original=split(plain(html(post['content']['rendered']),uid))
+        source_text=plain(html(post['content']['rendered']),uid)
+        original=split(source_text)
         title=split(plain(html(post['title']['rendered'])))
         entry={'id':uid, 'url':url,'target':target,'tokens':len(original),'words':len(words(original)),
                'source_sha256':digest(original)}
@@ -157,16 +158,25 @@ def run():
                 fail('special_words','missing main')
                 continue
             parsed=split(plain(body))
-            diff=compare(words(original),words(parsed),True)
+            expected=original
+            if uid==30:
+                # Only the fifth company benefit was retired from the homepage.
+                removed='Любим своё дело'
+                if source_text.count(removed)!=1 or 'Сильная команда специалистов '+removed+' Компания ООО' not in source_text:
+                    fail('homepage_benefits','unexpected source text around the retired benefit')
+                    continue
+                expected=split(source_text.replace(removed,''))
+                entry['removed_benefit']=removed
+            diff=compare(words(expected),words(parsed),True)
             if diff:
                 fail('special_words',diff)
             else:
                 ok('special_words')
-            entry['special_punctuation_in_order']=missing_at(original,parsed,True) is None
+            entry['special_punctuation_in_order']=missing_at(expected,parsed,True) is None
             if entry['special_punctuation_in_order']:
                 statuses['special_punctuation_in_order']+=1
             else:
-                fail('special_punctuation_in_order',compare(original,parsed,True))
+                fail('special_punctuation_in_order',compare(expected,parsed,True))
             continue
         bodies=document.select(f'main [data-original="{uid}"]')
         if len(bodies)!=1:

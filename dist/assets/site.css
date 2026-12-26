@@ -61,42 +61,58 @@ img{display:block;max-width:100%;height:auto}
 .mega-list{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}
 .mega-list a{border-top:1px solid #eee;padding:12px 0;font-weight:600}
 .mega a:hover,.nav-item a:hover,.more:hover,.quick a:hover,.tel:hover,.channels a:hover,.underline:hover{color:#a34600}
-.mini-nav,.drawer,.all-mobile,.article-mobile{display:none}
+.mini-nav,.drawer,.article-mobile{display:none}
 
-.hero{position:relative;isolation:isolate;overflow:hidden;max-width:1740px;margin:auto;border-bottom:1px solid var(--line)}
-.slide{position:relative;isolation:isolate}
-.photo{position:absolute;inset:0 0 0 auto;width:56%;overflow:hidden;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,27% 41%)}
-.photo img{height:100%;width:100%;object-fit:cover;object-position:60% 10%}
-/* Align the tip of the white chevron in the original banner with the crop.
-   The slogan is set in HTML so it remains legible at every width. */
-.slide-0 .photo img{position:absolute;left:27%;width:auto;max-width:none;transform:translateX(-56.5%)}
-.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080b1159,transparent 25%)}
-.hero-wrap{min-height:clamp(480px,37vw,570px);display:flex;align-items:center;padding-block:38px 81px}
-.hero-copy{width:55%;animation:appear .4s ease-out}
-.eyebrow{font-size:clamp(.96rem,1.22vw,1.18rem);line-height:1.35;font-weight:625;display:flex;align-items:center;gap:13px;color:#5b5b5b;margin-bottom:18px}
-.eyebrow::before{content:"";background:var(--accent);width:37px;height:3px;flex:none}
-.hero-heading{font-size:clamp(3rem,4.22vw,4.05rem);font-weight:750;letter-spacing:-.046em;line-height:1.06;text-wrap:initial}
-.hero-copy p{text-wrap:pretty;max-width:min(88%,490px);font-size:clamp(1rem,1.28vw,1.16rem);line-height:1.52;color:#505050;margin:20px 0 25px}
-.hero-actions{display:flex;align-items:center;gap:13px}
-.hero-actions .btn{min-height:52px;padding-inline:23px}
-.hero-actions .outline{background:white}
-.slider-tools{position:absolute;bottom:18px;display:flex;justify-content:space-between;align-items:center;left:var(--gutter);pointer-events:none}
-.slider-tools>*{pointer-events:auto}
-.markers,.progress,.slide-nav{display:flex;align-items:center}
-.markers{gap:14px;font-size:.91rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;font-weight:750}
-.markers>span:last-child{color:#6e7278;font-weight:550}
-.progress{gap:1px}
-.progress button{width:38px;height:36px;position:relative}
-.progress button::before{content:"";height:3px;position:absolute;top:calc(50% - 1px);background:#cfd0d2;inset-inline:0}
-.progress button[aria-pressed=true]::before{background:var(--accent)}
-.slide-nav{gap:12px}
-.slide-nav button,.viewer-nav button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffffab;color:white;background:#19191940;backdrop-filter:blur(8px)}
-.slide-nav .i{width:23px;height:23px}
+/* The skyline and the slogan form one static banner. */
+.minsk{--tip:54%;--cut:10%;--gold:#fac548;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:min(18.6vw,312px);max-width:1740px;margin:auto;background:#fff;border-bottom:1px solid var(--line)}
+.minsk img{z-index:-3;position:absolute;right:0;top:0;width:65%;height:100%;object-fit:cover;object-position:56% 8%}
+.minsk::before,.minsk::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none}
+.minsk::before{background:white;clip-path:polygon(0 0,calc(var(--tip) - var(--cut)) 0,var(--tip) 46%,calc(var(--tip) - var(--cut) * 1.18) 100%,0 100%)}
+.minsk::after{background:var(--gold);clip-path:polygon(0 65%,8% 100%,0 100%,0 0,calc(var(--tip) - var(--cut)) 0,var(--tip) 46%,calc(var(--tip) + var(--cut)) 0,0 0)}
+.minsk p{font-size:clamp(1.45rem,2.88vw,3.1rem);line-height:1.22;letter-spacing:-.04em;font-weight:600;padding:28px 0;text-wrap:pretty}
+.minsk strong{font-weight:800;background:linear-gradient(transparent 76%,var(--gold) 76% 91%,transparent 91%)}
+.iso-offer{display:grid;grid-template-columns:1.32fr 1fr;align-items:center;gap:6%;padding-block:clamp(32px,2.8vw,44px);border-bottom:1px solid var(--line)}
+.iso-intro h1{font-size:clamp(1.75rem,3.06vw,2.98rem);line-height:1.14;letter-spacing:-.041em}
+.iso-intro p{font-size:clamp(1rem,1.3vw,1.16rem);line-height:1.5;max-width:51ch;color:var(--muted);text-wrap:pretty}
+.iso-intro ul{display:grid;gap:6px;padding:0;margin-top:16px;list-style:none;font-weight:650;font-size:clamp(.96rem,1.25vw,1.12rem)}
+.iso-intro li{display:flex;gap:14px;align-items:baseline}
+.iso-intro li::before{content:"";width:14px;height:8px;flex:none;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:translate(2px,-3px) rotate(-45deg)}
+/* Five 52 px windows into the original 1190 × 288 artwork. */
+.iso-marks{display:flex;justify-content:space-between;width:min(100%,319px);margin:22px 0}
+.iso-marks span{width:16.3%;aspect-ratio:1;background:url(lecode/banner_850.jpg) no-repeat var(--x) 46.187% / 2288.46% auto}
+.iso-marks span:nth-child(1){--x:4.218%}
+.iso-marks span:nth-child(2){--x:9.842%}
+.iso-marks span:nth-child(3){--x:15.29%;clip-path:inset(0 0 18%);transform:translateY(6%)}
+.iso-marks span:nth-child(4){--x:21.265%}
+.iso-marks span:nth-child(5){--x:27.065%}
+.iso-terms{padding:clamp(23px,2.45vw,38px);background:#f6f6f5;border-radius:14px;overflow-wrap:anywhere}
+.iso-rate,.iso-time{display:flex;flex-direction:column;gap:8px;line-height:1.36}
+.iso-rate [data-rate-name]{text-wrap:balance;font-size:clamp(1rem,1.28vw,1.19rem);font-weight:650}
+.iso-rate strong{font-size:clamp(2.1rem,3.4vw,3.3rem);line-height:1.16;font-weight:800;letter-spacing:-.045em}
+.iso-rate:hover [data-rate-name]{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent)}
+.iso-time{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:2px 9px;padding-top:15px;margin-top:15px;border-top:1px solid #dadadd}
+.iso-time strong{font-size:1.35rem;letter-spacing:-.035em}
+.iso-time span{color:var(--muted)}
+.iso-actions{display:grid;justify-items:center;gap:10px;margin-top:21px}
+.iso-actions button{width:100%;padding-inline:12px}
+.iso-actions a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-weight:690}
+.iso-actions a:hover{color:#944300}
+.iso-actions .i{width:16px;stroke-width:2.4}
+.services>p{max-width:72ch;margin:14px 0 30px;color:var(--muted);font-size:1.08rem}
+.services .service-grid{gap:12px}
+.services .service-card{display:flex;flex-direction:row;align-items:center;gap:16px;padding:17px;min-height:88px}
+.services .service-card h3,.services .directory-link{font-size:1.015rem;font-weight:700;line-height:1.32;overflow-wrap:anywhere}
+.services .drawing,.services .directory-link>.i-find{width:36px;height:36px}
+.services .service-card>.i{position:static;padding:0;background:transparent;border-radius:0}
+.services .service-card>.i-next{margin-left:auto;width:16px;height:16px;color:#777}
+.services .directory-link{background:#fff6ec;border-color:#f4d7b8}
+.services .directory-link>.i-find{color:#ae5400}
+.services .service-card:hover>.i{color:#a34600;background:transparent}
+.viewer-nav button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffffab;color:white;background:#19191940;backdrop-filter:blur(8px)}
 @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-/* Original five illustrations, all at the same height without stretching. */
 .benefits{text-align:center;padding:38px 0 42px;border-bottom:1px solid var(--line)}
 .benefits h2{font-size:clamp(1.7rem,2.15vw,2.15rem);color:#454545;letter-spacing:-.03em}
-.benefits ul{display:grid;grid-template-columns:repeat(5,1fr);align-items:start;list-style:none;margin:30px 0 0;padding:0;gap:12px}
+.benefits ul{display:grid;grid-template-columns:repeat(4,1fr);align-items:start;list-style:none;margin:30px 0 0;padding:0;gap:12px}
 .benefits li{display:grid;justify-items:center;gap:16px;font-size:1.04rem;line-height:1.38;font-weight:615;color:#494949;text-wrap:balance}
 .benefits img{height:clamp(76px,7.25vw,108px);width:auto}
 .benefits span{max-width:21ch}
@@ -135,11 +151,10 @@ time{color:#60646a;font-size:.94rem}
 .copyright a{margin-left:auto;font-weight:700;color:var(--ink)}
 footer a:hover,.text-link:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:5px}
 @media(hover:hover){
-  .btn:hover,.hero-actions .outline:hover{background:var(--ink);border-color:var(--ink);color:white}
+  .btn:hover{background:var(--ink);border-color:var(--ink);color:white}
   .btn.primary:hover{background:var(--hover);border-color:var(--hover);color:black;box-shadow:0 4px 18px #ef7f1a35}
   .service-card:hover{border-color:#d6d6d6;box-shadow:0 9px 28px #2429300d}
-  .service-card:hover>.i,.news-card:hover>.i,.slide-nav button:hover,.viewer-nav button:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
-  .progress button:hover::before{background:#b85600}
+  .service-card:hover>.i,.news-card:hover>.i,.viewer-nav button:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
 }
 
 /* Catalogues, articles, price list */
@@ -239,8 +254,6 @@ dialog::backdrop{background:#0e1219a6;backdrop-filter:blur(3px)}
 @media(max-width:1190px){
   :root{--gutter:4%}
   .nav{font-size:.97rem}
-  .hero-copy p{max-width:428px}
-  .hero-actions .btn{padding-inline:17px}
   .article-layout{column-gap:5%}
   .service-card{padding:24px}
   .letters{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -264,12 +277,6 @@ dialog::backdrop{background:#0e1219a6;backdrop-filter:blur(3px)}
   .drawer>a{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:1.13rem}
   .drawer>a[aria-current]{color:#994300}
   .drawer>div{display:grid;gap:13px;margin-top:24px}
-  .hero-wrap{min-height:458px;padding-top:31px}
-  .hero-heading{font-size:4.9vw}
-  .hero-copy p{max-width:94%}
-  .hero-actions{gap:9px}
-  .hero-actions .btn{font-size:.88rem;min-height:48px;padding-inline:12px}
-  .photo{width:52%}
   .benefits li{font-size:.94rem}
   .service-grid,.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .news .news-card:last-child{display:none}

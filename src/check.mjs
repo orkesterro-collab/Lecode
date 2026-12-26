@@ -122,7 +122,16 @@ for (const file of files) {
     path, 'Проверьте оригинальный логотип в шапке и подвале')
   if (path === '/') {
     const benefits = byTag('img').filter(img => /\/lecode\/ico_m[1-5]\.png$/.test(img.src))
-    check(new Set(benefits.map(img => img.src)).size === 5, path, 'Пропущена иллюстрация преимуществ компании')
+    check(benefits.length === 4 && benefits.every((img,i) => img.src.endsWith('/ico_m'+(i+1)+'.png')),
+      path, 'Проверьте четыре преимущества компании')
+    check(byTag('img').some(img=>img.src.endsWith('/lecode/minsk.webp')) && !tags.some(t=>'data-slide' in t),
+      path, 'Проверьте статичную панораму Минска')
+    const offers = tags.filter(t=>'data-rate' in t)
+    check(offers.length===1 && offers[0]['data-rate']==='LC18' && html.includes('/assets/rates.js"'),
+      path, 'На главной нужен один тариф ISO 9001 с обновлением цен')
+    const cards = byTag('a').filter(t=>t.class==='service-card').map(t=>new URL(t.href,origin).pathname)
+    const others = services.filter(s=>s.slug!=='vnedrenie-iso-9001')
+    check(cards.length===others.length && others.every(s=>cards.includes(s.path)), path, 'Проверьте ссылки на остальные услуги')
   }
   const canonical = byTag('link').filter(t => t.rel === 'canonical')
   const primary = path === byId.get(1224).path ? byId.get(1230).path : path
@@ -191,7 +200,7 @@ for (const p of reachable) for (const next of pages.get(p)?.links ?? []) reachab
 for (const p of publicPaths) check(reachable.has(p), p, 'Нет пути от главной по ссылкам')
 for (const p of [...main, ...previews]) check(pages.has(p), p, 'Не создан обязательный раздел')
 for (const [p, attributes] of [
-  ['/', ['data-slide', 'data-step', 'data-position', 'data-consult']],
+  ['/', ['data-rate-name', 'data-rate-price', 'data-consult']],
   ['/prays-list/', ['data-print']],
   ['/otzyivyi/', ['data-letter', 'data-zoom', 'data-back', 'data-forward']],
   ['/kontakti/', ['data-copy']]

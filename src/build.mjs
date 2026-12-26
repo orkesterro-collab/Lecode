@@ -110,7 +110,7 @@ ${demo?'<meta name="robots" content="noindex, follow">':''}
 ${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <title>${escape(headline)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${SITE+canonicalPath(path)}"><meta property="og:title" content="${escape(headline)}"><meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${assetBase}/assets/${photo||'architecture'}.webp"><meta property="og:locale" content="ru_BY">
+<meta property="og:image" content="${assetBase}/assets/${photo||(path===home?'lecode/minsk':'architecture')}.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
 <link rel="stylesheet" href="/assets/reading.css">${extra}
@@ -144,35 +144,42 @@ function filterBar(name,options){
 const empty = '<div class="empty" hidden><p>По этому запросу ничего не найдено.</p><button class="btn" data-reset>Сбросить фильтры</button></div>'
 
 
-const slides=[
-  ['lecode/banner-1190h288.jpg','Консалтинг для<br>строительства<br>и производства','Помогаем компаниям пройти сертификацию, аттестацию и лицензирование в Беларуси и за рубежом.',price,'Прайс-лист','file'],
-  ['engineer.webp','Аттестация<br>в строительстве','Проверим квалификацию специалистов и подготовим документы для аттестации вашей компании.',services[1].path,'Об услуге','file'],
-  ['cargo.webp','Импорт и экспорт<br>продукции','Поможем с выбором поставщика, проверим требования к продукции и сопроводим поставку.',services[14].path,'Об услуге','file']
-]
-const features=[0,1,2,4,6,10]
-const hero=`<section class="hero" aria-label="Основные направления" aria-roledescription="Карусель">
-  <div class="slides" aria-live="polite">
-  ${list(slides,([img,title,text,url,label,symbol],i)=>`<div class="slide slide-${i}" ${i?'hidden':''}>
-    <div class="photo" aria-hidden="true"><img src="/assets/${img}" width="${i?1536:1190}" height="${i?1024:288}" alt="" ${i?'loading="lazy"':'fetchpriority="high"'}></div>
-    <div class="wrap hero-wrap"><div class="hero-copy">
-      <div class="eyebrow">${['С нами путь к успешному бизнесу ярче!','Услуги для строительства','Внешняя торговля'][i]}</div>
-      <${i?'h2':'h1'} class="hero-heading">${title}</${i?'h2':'h1'}>
-      <p>${text}</p>
-      <div class="hero-actions">${consult()}${btn(url,label,symbol,'outline')}</div>
-    </div></div>
-  </div>`)}
+const panorama = `<div class="minsk">
+  <img src="/assets/lecode/minsk.webp" width="2172" height="724" alt="Вечерний Минск с Национальной библиотекой Беларуси" fetchpriority="high">
+  <p class="wrap">С нами путь <br>к успешному <span>бизнесу <strong>ярче!</strong></span></p>
+</div>`
+
+const iso = services.find(s=>s.slug==='vnedrenie-iso-9001')
+const [isoRate] = ratesFor(iso, services, details)
+const offer = `<section class="wrap iso-offer" aria-labelledby="iso-title" data-rate="${isoRate.key}">
+  <div class="iso-intro">
+    <h1 id="iso-title">Внедрение и&nbsp;сертификация ISO&nbsp;9001 в&nbsp;Беларуси</h1>
+    <div class="iso-marks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <p>Подготовим полный пакет документов и&nbsp;поможем пройти аудит.</p>
+    <ul>
+      <li>Для участия в&nbsp;тендерах</li>
+      <li>Для прохождения аттестации</li>
+      <li>Для повышения качества услуг</li>
+    </ul>
   </div>
-  <div class="wrap slider-tools">
-    <div class="markers"><span data-position>01</span><div class="progress">${list(slides,(_,i)=>`<button type="button" aria-label="Слайд ${i+1}" data-slide="${i}" aria-pressed="${!i}"></button>`)}</div><span>03</span></div>
-    <div class="slide-nav"><button type="button" data-step="-1" aria-label="Предыдущий слайд">${ic('prev')}</button><button type="button" data-step="1" aria-label="Следующий слайд">${ic('next')}</button></div>
+  <div class="iso-terms">
+    <a class="iso-rate" href="${price}#${anchor(isoRate.key)}">
+      <span data-rate-name>${escape(isoRate.name)}</span>
+      <strong data-rate-price>${escape(isoRate.amount)}</strong>
+    </a>
+    <div class="iso-time"><strong>7–15 дней</strong><span>с учётом сертификации</span></div>
+    <div class="iso-actions">
+      ${consult('Получить консультацию')}
+      <a href="${iso.path}">Подробнее об услуге${ic('next')}</a>
+    </div>
   </div>
 </section>`
+
 const advantages = [
   ['Реализация проектов в&nbsp;РБ, ЕС, РФ, США',128],
   ['Многолетний опыт',147],
   ['Узкая специализация',128],
-  ['Сильная команда специалистов',145],
-  ['Любим своё дело',142]
+  ['Сильная команда специалистов',145]
 ]
 const benefits = `<section class="wrap benefits" aria-labelledby="advantages-title">
   <h2 id="advantages-title">Преимущества компании</h2>
@@ -182,10 +189,13 @@ const benefits = `<section class="wrap benefits" aria-labelledby="advantages-tit
   </li>`)}</ul>
 </section>`
 page(home,'Консалтинг для строительства и производства','Сертификация, аттестация и лицензирование в Беларуси. Помогаем подрядчикам, производителям и импортёрам с 2013 года. Минск, проспект Победителей, 103.',home,
-  hero+benefits+`<section class="wrap block services">
-  ${heading('Наши услуги',catalog,'Все услуги')}
-  <div class="service-grid">${list(features,i=>serviceCard(i))}</div>
-  <a class="all-mobile btn" href="${catalog}">Все 18 услуг</a>
+  panorama+offer+benefits+`<section class="wrap block services">
+  <h2>Другие услуги</h2>
+  <p>Консалтинг для строительства и производства. Помогаем компаниям пройти сертификацию, аттестацию и лицензирование в Беларуси и за рубежом.</p>
+  <div class="service-grid">
+    ${list(services,(s,i)=>s===iso?'':serviceCard(i))}
+    <a class="service-card directory-link" href="${catalog}">${ic('find')}Все ${services.length} услуг${ic('next')}</a>
+  </div>
 </section>
 <section class="about"><div class="wrap about-grid">
   <div class="about-photo"><img src="/assets/engineer.webp" alt="Инженер с чертежами на стройке" width="1536" height="1024" loading="lazy"></div>
