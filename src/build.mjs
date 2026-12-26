@@ -145,8 +145,14 @@ const empty = '<div class="empty" hidden><p>По этому запросу ни�
 
 
 const panorama = `<div class="minsk">
-  <img src="/assets/lecode/minsk.webp" width="2172" height="724" alt="Вечерний Минск с Национальной библиотекой Беларуси" fetchpriority="high">
-  <p class="wrap">С нами путь <br>к успешному <span>бизнесу <strong>ярче!</strong></span></p>
+  <picture>
+    <source media="(max-aspect-ratio: 11/10)" srcset="./assets/lecode/minsk-portrait.webp" width="887" height="1774">
+    <img src="/assets/lecode/minsk.webp" width="1774" height="887" alt="Панорама Минска с Национальной библиотекой Беларуси на закате" fetchpriority="high">
+  </picture>
+  <div class="wrap skyline-copy">
+    <p>С нами путь<br> к успешному<br> бизнесу <strong>ярче!</strong></p>
+    <a href="#iso-title"><span aria-hidden="true"></span>Наши услуги</a>
+  </div>
 </div>`
 
 const iso = services.find(s=>s.slug==='vnedrenie-iso-9001')

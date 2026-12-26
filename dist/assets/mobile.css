@@ -19,10 +19,9 @@
   .section-title{margin-bottom:22px;gap:12px}
   .section-title .text-link{font-size:.93rem;gap:7px}
   .section-title .text-link .i{width:17px}
-  .minsk{--tip:57%;--cut:14%;min-height:min(43vw,260px)}
-  .minsk img{width:60%;object-position:56% center}
-  .minsk p{font-size:clamp(1.22rem,5.8vw,2.18rem);line-height:1.2;font-weight:650;letter-spacing:-.045em;padding:20px 0}
-  .minsk p span{display:block}
+  .skyline-copy a{gap:12px;font-size:1rem}
+  .skyline-copy a span{width:46px;height:46px}
+  .skyline-copy{padding-bottom:max(22px,4.2cqh,env(safe-area-inset-bottom))}
   .iso-offer{display:block;padding-block:22px 20px}
   .iso-intro h1{font-size:clamp(1.31rem,6.25vw,2.1rem);line-height:1.16;text-wrap:balance}
   .iso-marks{width:min(82%,302px);margin:14px 0}
