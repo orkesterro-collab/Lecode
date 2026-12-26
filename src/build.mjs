@@ -16,6 +16,9 @@ const SITE = 'https://lecode.by'
 const demo = process.argv.includes('--pages')
 // Fictional profiles are only for the GitHub Pages preview.
 const team = demo ? read('team-demo') : []
+const teamNote = team.some(([, , , , credit]) => credit)
+  ? 'Демоверсия. В роли сотрудников — герои фильма «На игле» (Trainspotting, 1996).'
+  : 'Демоверсия. Все сотрудники вымышлены.'
 function portraitUrl(id) {
   if (!/^\d{2}$/.test(id)) throw Error('Неизвестный номер портрета')
   const path = `/assets/team/${id}.webp`
@@ -47,11 +50,14 @@ const teamLink = team.length ? `<a class="text-link team-link" href="#team">Ко
 const teamSection = team.length ? `
   <section id="team" aria-labelledby="team-title" data-nosnippet>
     <h2 id="team-title">Наша команда</h2>
-    <p class="team-note">Демоверсия. Все сотрудники вымышлены.</p>
-    <ul class="team-grid" role="list">${list(team, ([id, surname, name, role]) => `
+    <p class="team-note">${teamNote}</p>
+    <ul class="team-grid" role="list">${list(team, ([id, surname, name, role, credit]) => `
       <li class="team-card">
-        <img src="${portraitUrl(id)}" alt="" width="544" height="680" loading="lazy" decoding="async">
-        <h3><span>${escape(surname)}</span> ${escape(name)}</h3>
+        <div class="team-portrait">
+          <img src="${portraitUrl(id)}" alt="" width="544" height="680" loading="lazy" decoding="async">
+          ${credit ? `<span lang="en" class="team-credit">${escape(credit)}</span>` : ''}
+        </div>
+        <h3>${credit ? escape([name, surname].filter(Boolean).join(' ')) : `<span>${escape(surname)}</span> ${escape(name)}`}</h3>
         <p class="team-role">${escape(role)}</p>
       </li>`)}
     </ul>
