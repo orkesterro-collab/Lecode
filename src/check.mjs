@@ -201,8 +201,16 @@ for (const [p, attributes] of [
 }
 for (const item of articles) {
   const {title,id} = item.original
-  const path = headings.get(title.replace(/\s+/g,' ').trim() + (id === 1224 ? ' — 2016 год' : ''))
   const source = item.sharesPage ? articles.find(a => a.path === item.path && a.sections) : item
+  const normal = v=>v.replace(/\s+/g,' ').trim()
+  const path = headings.get(normal(source.sections ? source.title : title) + (id === 1224 ? ' — 2016 год' : ''))
+  if (source.sections && path) {
+    const {html,ids} = pages.get(path)
+    const original = html.match(/<h2 data-source-title>(.*?)<\/h2>/s)?.[1]
+    check(original && text(original)===normal(title),path,'Пропущен исходный заголовок')
+    check(['stoimost','dokumenty','etapy','otzyvy','zayavka','voprosy','opisanie'].every(v=>ids.has(v)),path,'Пропущен раздел лендинга')
+    check(html.includes('id="opisanie" open') && html.includes(source.original.html.replace(/(href|src|poster)="\/(?!\/)/g,'$1="../').replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'')),path,'Изменился или скрыт исходный материал услуги')
+  }
   check(path && path === item.path && descriptions.get(source.intro) === path && pages.get(path)?.html.includes('data-original="'+id+'"'), item.slug, 'Проверьте адрес, h1 и описание материала')
   if (item.date) check(pages.get(path)?.html.includes('datetime="' + item.date + '"'), item.slug, 'Нет даты публикации')
 }

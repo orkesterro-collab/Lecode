@@ -1,4 +1,4 @@
-import {attestation} from './attestation.mjs'
+import {serviceLanding, pagePhoto} from './service-landing.mjs'
 import {rates, code, ratesFor, anchor, priceTarget} from './rates.mjs'
 import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices, previewQueryScript } from './wordpress.mjs'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
@@ -97,11 +97,12 @@ function output(path,html) {
   const relative = html.replace(/(href|src|poster)="\/(?!\/)/g,`$1="${prefix}`)
   writeFileSync(folder+'index.html',relative.replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,''))
 }
-function page(path,title,description,active,body){
-  const isAttestation = path === '/attestatsiya/'
-  const extra = isAttestation ? '<link rel="stylesheet" href="/assets/attestation.css"><script defer src="/assets/attestation.js"></script>' : ''
+function page(path,title,description,active,body,photo){
+  const extra = photo ? '<link rel="stylesheet" href="/assets/attestation.css"><script defer src="/assets/attestation.js"></script>' : ''
   const headline = path==='/' ? "LE'CODE | Консалтинговая компания" : title+" | LE'CODE"
   const org={'@context':'https://schema.org','@type':'Organization',name:'ООО «ЛЕКОД»',url:SITE,logo:assetBase+logoPath,telephone:phone,email, address:{'@type':'PostalAddress',streetAddress:'пр. Победителей, 103, офис 207',postalCode:'220020',addressLocality:'Минск',addressCountry:'BY'}}
+  const schema = photo ? {'@context':'https://schema.org','@type':'Service',name:title,description,url:SITE+path,
+    image:assetBase+'/assets/'+photo+'.webp', provider:org} : org
   output(path,`<!DOCTYPE html>
 <html lang="ru" id="top"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -109,11 +110,11 @@ ${demo?'<meta name="robots" content="noindex, follow">':''}
 ${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <title>${escape(headline)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${SITE+canonicalPath(path)}"><meta property="og:title" content="${escape(headline)}"><meta property="og:description" content="${escape(description)}">
-<meta property="og:image" content="${assetBase}/assets/${isAttestation?'engineer':'architecture'}.webp"><meta property="og:locale" content="ru_BY">
+<meta property="og:image" content="${assetBase}/assets/${photo||'architecture'}.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
 <link rel="stylesheet" href="/assets/reading.css">${extra}
-<script type="application/ld+json">${JSON.stringify(org)}</script><script defer src="/assets/site.js"></script>${body.includes('data-rate="')?'<script defer src="/assets/rates.js"></script>':''}</head>
+<script type="application/ld+json">${JSON.stringify(schema)}</script><script defer src="/assets/site.js"></script>${body.includes('data-rate="')?'<script defer src="/assets/rates.js"></script>':''}</head>
 <body>${header(active)}<main id="main">${body}</main>${footer()}</body></html>`)
 }
 const crumbs = (...pairs) => `<nav aria-label="Хлебные крошки" class="crumbs"><a href="/">Главная</a>${list(pairs,([u,l])=>ic('next')+(u?`<a href="${u}">${escape(l)}</a>`:`<span>${escape(l)}</span>`))}</nav>`
@@ -211,6 +212,7 @@ for(const [path,label] of secondary){
     <div class="article-layout"><article><h1>${escape(r.title)}</h1>
     ${originalBlock(r)}</article><aside class="advice"><h2>О компании</h2>${links([...secondary,[catalog,'Услуги'],[letters,'Отзывы'],[contact,'Контакты']].filter(([url])=>url!==path).map(([url,title])=>({url,title})))}${consult()}</aside></div></div>`)
 }
+const descriptions = new Map(prices.flatMap(group=>group.rows).map(([symbol,,text],k)=>[code(k+1),[symbol,text]]))
 const letterViewer = `<dialog class="viewer" aria-labelledby="letter-title">
    <div class="viewer-bar"><span id="letter-title"></span><button data-zoom aria-label="Изменить масштаб" aria-pressed="false">${ic('zoom')}</button>
    <button data-close aria-label="Закрыть">${ic('close')}</button></div>
@@ -224,43 +226,18 @@ for(const s of [...services,...details]){
   if(s.parent!=null) related.unshift({url:parent.path,title:parent.title})
   const subpages=details.filter(d=>d.parent===i&&s.parent==null).map(x=>({title:x.title,url:x.path}))
   const priceLink = targetPrices.length ? price+'#'+anchor(targetPrices[0].key) : price
-  if(s.path==='/attestatsiya/'){
-    page(s.path,r.title+' — стоимость и сроки',s.intro,catalog,attestation({
-      title:r.title, breadcrumbs:crumbs([catalog,'Услуги'],['',r.title]),
-      rows:targetPrices, price, priceLink, escape, reviews, letters, letterViewer,
-      more:links([...subpages,...related]), original:originalBlock(r),
-      phoneLink:tel(phone), telegram:telegram(0), email
-    }))
-    continue
-  }
-  const oldPrices = s===services[0] || s===details[1]
-  const disclaimer = oldPrices ? 'В описании ниже есть архивные цены. Текущую стоимость уточняйте по прайсу или у специалиста LE’CODE.' :
-    'Требования и сроки могли измениться. Уточните условия для вашей организации у специалиста LE’CODE.'
-  const pres=s.parent!=null?[[parent.path,parent.title]]:[]
-  const shared=news.some(n=>n.path===s.path)
-  page(s.path,r.title,s.intro,catalog,
-    `<div class="wrap inside">${crumbs([catalog,'Услуги'],...pres,['',r.title])}
-    <div class="article-layout"><article>${shared?`<time datetime="${r.date}">${date(r.date)}</time>`:''}
-    <h1>${escape(r.title)}</h1>${serviceRates(targetPrices,priceLink)}
-    <p class="notice">${disclaimer}</p>
-    <div class="article-mobile">${consult()}</div>
-    ${originalBlock(r)}
-    ${subpages.length?`<section><h2>Подробнее по теме</h2>${links(subpages)}</section>`:''}
-    ${related.length?`<section><h2>Связанные услуги</h2>${links(related)}</section>`:''}
-    </article>
-    <aside class="advice">${drawing(i)}<h2>Обсудить задачу</h2><p>Уточним объём работы, сроки и стоимость для вашей компании.</p>${consult()}
-    ${btn(priceLink,'Прайс-лист','file','outline')}
-    ${tel(phone)}</aside></div></div>`)
-}
-function serviceRates(rows,link) {
-  if (!rows.length) return ''
-  return `
-    <section class="service-rates" aria-label="Стоимость услуг">
-    <div class="rate-head"><h2>Стоимость</h2><a href="${link}">Прайс-лист ${ic('next')}</a></div>
-    ${list(rows,({key,name,amount})=>`<a class="rate-line" data-rate="${key}" href="${price}#${anchor(key)}">
-      <span data-rate-name>${escape(name)}</span>
-      <strong data-rate-price>${escape(amount)}</strong></a>`)}
-  </section>`
+  const pres = s.parent!=null?[[parent.path,parent.title]]:[]
+  const photo = pagePhoto(r.id)
+  const shared = news.some(n=>n.path===s.path)
+  const title = s.title + (r.id===798?' — стоимость и сроки':'')
+  const body = serviceLanding({
+    s, photo, breadcrumbs:crumbs([catalog,'Услуги'],...pres,['',s.title]),
+    rows:targetPrices, price, priceLink, descriptions, escape, reviews, letters, letterViewer,
+    related:links(related), children:links(subpages), original:originalBlock(r),
+    stamp:shared?`<time datetime="${r.date}">${date(r.date)}</time>`:'',
+    phoneLink:tel(phone), telegram:telegram(0), email
+  })
+  page(s.path,title,s.intro,catalog,body,photo)
 }
 const priceData=wpPrices(prices)
 let position=0

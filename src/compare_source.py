@@ -86,6 +86,8 @@ def run():
     assert len(data)==len(byid)==98 and Counter(s['type'] for s in data)=={'post':80,'page':18}
     assert byid[943]['content']['rendered']==byid[1949]['content']['rendered']
     assert byid[1224]['link']==byid[1230]['link']
+    service_titles = {entry['slug']: entry['title'] for filename in ('services','service-details')
+                      for entry in json.loads((ROOT/'data'/(filename+'.json')).read_text())}
     results=[]
     errors=[]
     statuses=Counter()
@@ -137,7 +139,13 @@ def run():
             fail('new_title','missing h1')
         elif uid not in SPECIAL:
             candidate=split(plain(h))
-            if uid==1224 and candidate[:len(title)]==title:
+            if target.strip('/') in service_titles and document.select_one('[data-source-title]'):
+                archived=split(plain(document.select_one('[data-source-title]')))
+                if archived != title or candidate != split(service_titles[target.strip('/')]):
+                    fail('new_title','service heading or original title mismatch')
+                else:
+                    ok('new_title')
+            elif uid==1224 and candidate[:len(title)]==title:
                 ok('new_title_with_suffix')
             elif title!=candidate:
                 fail('new_title',compare(title,candidate))
