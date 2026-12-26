@@ -1,3 +1,5 @@
+import {restore, redirects, byId, atPath} from './wordpress.mjs'
+const demo = process.argv.includes('--pages')
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -20,6 +22,7 @@ const data = (name, min) => {
 }
 const services = data('services', 18), details = data('service-details', 12)
 const news = data('news', 64), reviews = data('reviews', 46), prices = data('prices', 4)
+restore(services, details, news, reviews)
 const validIndex = i => Number.isInteger(i) && i >= 0 && i < services.length
 const articles = [...services, ...details, ...news]
 const validDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().startsWith(d)
@@ -91,6 +94,16 @@ for (const file of files) {
   const meta = name => byTag('meta').filter(t => t.name === name)
   const titlesHere = [...html.matchAll(/<title>(.*?)<\/title>/gis)]
   check(titlesHere.length === 1 && meta('viewport').length === 1, path, 'Проверьте title и viewport')
+  const noindex = meta('robots').some(m => m.content?.includes('noindex'))
+  if (redirects.paths[path]) {
+    const target = origin + redirects.paths[path]
+    const refresh = byTag('meta').find(t => t['http-equiv'] === 'refresh')?.content
+    check(noindex && byTag('link').some(t => t.rel === 'canonical' && t.href === target)
+      && refresh?.startsWith('0; url=') && new URL(refresh.slice(7), origin+path).href === target
+      && byTag('a').some(t => new URL(t.href, origin+path).href === target), path, 'Проверьте перенос старого адреса')
+    continue
+  }
+  check(noindex === (demo || previews.includes(path)), path, 'Неверный режим индексации')
   unique(titles, path, text(titlesHere[0]?.[1] ?? ''), 'title')
   const descriptionsHere = meta('description')
   if (!previews.includes(path) || descriptionsHere.length) {
@@ -111,11 +124,13 @@ for (const file of files) {
     check(new Set(benefits.map(img => img.src)).size === 5, path, 'Пропущена иллюстрация преимуществ компании')
   }
   const canonical = byTag('link').filter(t => t.rel === 'canonical')
-  check(canonical.length === 1 && canonical[0].href === origin + path, path, 'Неверный canonical')
+  const primary = path === byId.get(1224).path ? byId.get(1230).path : path
+  check(canonical.length === 1 && canonical[0].href === origin + primary, path, 'Неверный canonical')
   check(['header', 'main', 'h1', 'footer'].every(t => byTag(t).length === 1), path, 'Нужны header, main, h1 и footer в одном экземпляре')
   check(['main', 'mega', 'drawer', 'phones', 'consult'].every(id => ids.has(id)), path, 'Пропущены меню, контакты или окно консультации')
   check(byTag('link').filter(t => t.rel === 'stylesheet').length >= 2 && byTag('script').some(t => t.src), path, 'Проверьте подключение стилей и сценария')
   check(byTag('img').every(t => 'alt' in t), path, 'Пропущен alt у изображения')
+  check(byTag('a').every(t => !/^https?:\/\/(?:www\.)?lecode\.by(?:\/|$)/i.test(t.href)), path, 'Неперенесённая внутренняя ссылка')
   check(byTag('a').every(t => nonempty(t.href)), path, 'Пропущен href у ссылки')
   check(byTag('a').some(t => t.href?.startsWith('tel:')) && byTag('a').some(t => t.href?.startsWith('mailto:')), path, 'Нет телефона или почты')
   unique(headings, path, text(html.match(/<h1\b[^>]*>(.*?)<\/h1>/is)?.[1] ?? ''), 'h1')
@@ -161,9 +176,15 @@ for (const file of files) {
 }
 
 const sitemap = [...read('dist/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => decode(m[1]))
-const publicPaths = [...pages.keys()].filter(p => !previews.includes(p))
-check(publicPaths.length === main.length + articles.length, 'dist', 'Число страниц не совпадает с данными')
-check(sitemap.length === publicPaths.length && publicPaths.every(p => sitemap.includes(origin + p)), 'sitemap.xml', 'Есть лишние, пропущенные или повторные адреса')
+const publicPaths = [...pages.keys()].filter(p => !previews.includes(p) && !redirects.paths[p])
+const expected = new Set([...atPath.keys(), '/category/services/', '/category/news_laws/'])
+check(publicPaths.length === expected.size && publicPaths.every(p => expected.has(p)), 'dist', 'Число страниц не совпадает с данными')
+for (const [path, target] of Object.entries(redirects.paths))
+  check(pages.has(path) && expected.has(target), path, 'Нет страницы перенаправления или её цели')
+for (const group of Object.values(redirects.query)) for (const [id,target] of Object.entries(group))
+  check(expected.has(target) && (!byId.has(+id) || target === byId.get(+id).path), id, 'Некорректная ссылка WordPress')
+const indexable = publicPaths.filter(p => p !== byId.get(1224).path)
+check(sitemap.length === indexable.length && indexable.every(p => sitemap.includes(origin + p)), 'sitemap.xml', 'Есть лишние, пропущенные или повторные адреса')
 const reachable = new Set(['/'])
 for (const p of reachable) for (const next of pages.get(p)?.links ?? []) reachable.add(next)
 for (const p of publicPaths) check(reachable.has(p), p, 'Нет пути от главной по ссылкам')
@@ -178,8 +199,10 @@ for (const [p, attributes] of [
   for (const key of attributes) check(tags.some(t => key in t), p, 'Пропущен элемент ' + key)
 }
 for (const item of articles) {
-  const path = headings.get(item.title)
-  check(path && (!item.sections || path === '/' + item.slug + '/') && descriptions.get(item.intro) === path, item.slug, 'Проверьте адрес, h1 и описание материала')
+  const {title,id} = item.original
+  const path = headings.get(title.replace(/\s+/g,' ').trim() + (id === 1224 ? ' — 2016 год' : ''))
+  const source = item.sharesPage ? articles.find(a => a.path === item.path && a.sections) : item
+  check(path && path === item.path && descriptions.get(source.intro) === path && pages.get(path)?.html.includes('data-original="'+id+'"'), item.slug, 'Проверьте адрес, h1 и описание материала')
   if (item.date) check(pages.get(path)?.html.includes('datetime="' + item.date + '"'), item.slug, 'Нет даты публикации')
 }
 for (const [path, count] of [[main[1], services.length], [main[2], news.length], [main[3], reviews.length], [main[4], rows.length]]) {

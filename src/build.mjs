@@ -1,3 +1,4 @@
+import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices, previewQueryScript } from './wordpress.mjs'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {icon as ic, drawing} from './icons.mjs'
@@ -5,9 +6,11 @@ import {icon as ic, drawing} from './icons.mjs'
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const read = name => JSON.parse(readFileSync(`data/${name}.json`, 'utf8'))
 const services = read('services'), details = read('service-details'), reviews = read('reviews'), prices = read('prices')
-const news = read('news')
+const news = read('news'), menu = read('menu')
+if (menu.length !== services.length) throw Error('Service menu mismatch')
 const SITE = 'https://lecode.by'
-const assetBase = process.argv.includes('--pages') ? 'https://orkesterro-collab.github.io/Lecode' : SITE
+const demo = process.argv.includes('--pages')
+const assetBase = demo ? 'https://orkesterro-collab.github.io/Lecode' : SITE
 const home = '/', catalog = '/category/services/', archive = '/category/news_laws/', price = '/prays-list/', contact = '/kontakti/', letters = '/otzyivyi/'
 const navigation = [[home,'Главная'],[catalog,'Услуги'],[price,'Прайс-лист'],[letters,'Отзывы'],[archive,'Новости'],[contact,'Контакты']]
 const escape = t => String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -22,16 +25,13 @@ const btn = (url, label, symbol='',type='') => `<a class="btn ${type}" href="${e
 const consult = (label='Получить консультацию') => `<button class="btn primary" type="button" data-consult>${label}</button>`
 const logoPath = '/assets/lecode/logo.gif'
 const brand = `<a class="brand" href="/" aria-label="LE’CODE — главная"><img width="2884" height="1016" src="${logoPath}" alt="LE’CODE"></a>`
+// The 2016 post had the same URL as the service page and largely repeats it.
+const canonicalPath = path => path === byId.get(1224).path ? byId.get(1230).path : path
 const pages = new Set()
-const slugPath = s => '/'+s.slug+'/'
-for(const s of [...services,...details])s.path=slugPath(s)
-for(const n of news){
-  const original = new URL(n.source).pathname
-  n.path = /^[a-z0-9_/-]+$/i.test(original) && original.length>2 && original.length<210 && ![...services,...details].some(s=>s.path===original)
-    ? original.replace(/\/?$/,'/') : '/news/'+n.slug+'/'
-}
+restore(services,details,news,reviews)
+const secondary = [['/o-nas/','О нас'],['/partneryi/','Партнеры']]
 const destinations = new Map([...news,...services,...details].map(s=>[new URL(s.source).pathname,s.path]))
-for (const [p] of navigation) destinations.set(p,p)
+for (const [p] of [...navigation,...secondary]) destinations.set(p,p)
 destinations.set('/20-08-2012-novyie-pravila-sertifikatsiya-rabot-i-uslug-v-stroitelstve/',services[2].path)
 function local(url){
   const resolved = new URL(url,SITE)
@@ -62,19 +62,19 @@ function header(active) {
   <div class="mini-nav"><a href="${dial(phone)}" aria-label="Позвонить в LE’CODE">${ic('phone')}</a><button aria-label="Открыть меню" aria-controls="drawer" aria-expanded="false" class="burger">${ic('menu')}${ic('close')}</button></div>
 </div>
 <div id="mega" class="mega" hidden><div class="wrap"><div class="section-title"><a href="${catalog}">Все услуги</a></div>
-  <div class="mega-list">${list(services,s=>`<a href="${s.path}">${escape(s.title)}</a>`)}</div></div></div>
+  <div class="mega-list">${list(services,(s,i)=>`<a href="${s.path}">${escape(menu[i])}</a>`)}</div></div></div>
 <nav class="drawer" id="drawer" hidden aria-label="Мобильное меню">
-  ${list(navigation,([u,l])=>`<a href="${u}" ${u===active?'aria-current="page"':''}>${l}${ic('next')}</a>`)}
+  ${list([...navigation,...secondary],([u,l])=>`<a href="${u}" ${u===active?'aria-current="page"':''}>${l}${ic('next')}</a>`)}
   <div>${tel(phone)}${mobileLines}<a href="mailto:${email}">${email}</a>${consult()}</div>
 </nav></header>`
 }
 function footer() {
   return `<footer><div class="wrap">
-  <div class="foot-main"><div>${brand}<p>Консалтинг для строительства<br>и производства</p></div>
-  <nav aria-label="Разделы сайта">${list(navigation.slice(1),([u,l])=>`<a href="${u}">${l}</a>`)}</nav>
+  <div class="foot-main"><div>${brand}<p>Консалтинговая компания</p></div>
+  <nav aria-label="Нижнее меню">${list([...secondary,...navigation.slice(1)],([u,l])=>`<a href="${u}">${l}</a>`)}</nav>
   <div><a href="${contact}">Минск, пр. Победителей, 103<br>БЦ «Виктория Олимп»<br>2-й этаж, офис 207</a></div>
-  <div class="foot-links">${tel(phone)}<a href="mailto:${email}">${email}</a><div><a href="${telegram(0)}">Telegram</a><a href="${viber(0)}">Viber</a></div></div></div>
-  <div class="copyright"><span>© ООО «ЛЕКОД», 2013–2026</span><span>УНП 191900744</span><a href="#top">Наверх</a></div>
+  <div class="foot-links"><span class="fax">Тел/Факс:</span>${tel(phone)}<a href="mailto:${email}">${email}</a><div><a href="${telegram(0)}">Telegram</a><a href="${viber(0)}">Viber</a></div></div></div>
+  <div class="copyright"><span>© ООО «ЛЕКОД», 2013–2026</span><span>УНП 191900744</span><a href="#top">Вверх</a></div>
 </div></footer>
 <dialog class="consult" id="consult" aria-labelledby="ask-title">
  <button type="button" aria-label="Закрыть" class="dismiss" data-close>${ic('close')}</button>
@@ -93,19 +93,22 @@ function output(path,html) {
   mkdirSync(folder,{recursive:true})
   const prefix = '../'.repeat(path.split('/').filter(Boolean).length) || './'
   const relative = html.replace(/(href|src|poster)="\/(?!\/)/g,`$1="${prefix}`)
-  writeFileSync(folder+'index.html',relative)
+  writeFileSync(folder+'index.html',relative.replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,''))
 }
 function page(path,title,description,active,body){
-  const headline = path==='/' ? 'LE’CODE — '+title : title+' — LE’CODE'
+  const headline = path==='/' ? "LE'CODE | Консалтинговая компания" : title+" | LE'CODE"
   const org={'@context':'https://schema.org','@type':'Organization',name:'ООО «ЛЕКОД»',url:SITE,logo:assetBase+logoPath,telephone:phone,email, address:{'@type':'PostalAddress',streetAddress:'пр. Победителей, 103, офис 207',postalCode:'220020',addressLocality:'Минск',addressCountry:'BY'}}
   output(path,`<!DOCTYPE html>
 <html lang="ru" id="top"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${demo?'<meta name="robots" content="noindex, follow">':''}
+${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <title>${escape(headline)}</title><meta name="description" content="${escape(description)}">
-<link rel="canonical" href="${SITE+path}"><meta property="og:title" content="${escape(headline)}"><meta property="og:description" content="${escape(description)}">
+<link rel="canonical" href="${SITE+canonicalPath(path)}"><meta property="og:title" content="${escape(headline)}"><meta property="og:description" content="${escape(description)}">
 <meta property="og:image" content="${assetBase}/assets/architecture.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
+<link rel="stylesheet" href="/assets/reading.css">
 <script type="application/ld+json">${JSON.stringify(org)}</script><script defer src="/assets/site.js"></script></head>
 <body>${header(active)}<main id="main">${body}</main>${footer()}</body></html>`)
 }
@@ -116,20 +119,17 @@ function top(t,desc='',action=''){
 function heading(title,url,txt,symbol=''){
   return `<div class="section-title"><h2>${title}</h2><a class="text-link" href="${url}">${ic(symbol||'grid')}${txt}</a></div>`
 }
-function articleBody({paragraphs,items,links:refs}){
-  return list(paragraphs||[],p=>`<p>${escape(p)}</p>`)+(items?.length?`<ul>${list(items,l=>`<li>${escape(l)}</li>`)}</ul>`:'')+links(refs)
-}
 function cta(){
   return `<section class="cta"><div class="wrap between"><div><h2>Нужна консультация?</h2><p>Уточним, какие документы понадобятся и сколько будет стоить подготовка.</p></div>${consult('Связаться с нами')}</div></section>`
 }
 const terms=['СТК СПК','Белстройцентр ИТР','ТУ ТР строительные материалы','сварка WPS WPQR','МВД МЧС Госпромнадзор','ИТР подбор кадров','ТР ТС ТР ЕАЭС ЕАС','ИСО 45001 СУОТ','НОСТРОЙ НОПРИЗ РФ','ISO ИСО 17025','ИСО 9001 СМК','СТ1 происхождение','ТС оценка пригодности','СЕ маркировка Европа','ВЭД импорт экспорт Китай','экология','сопровождение бизнеса','СИ приборы МЧС']
 function serviceCard(i,full=false){
   const s=services[i]
-  return `<a class="service-card" href="${s.path}" ${full?`data-filter-item data-group="${groups.flatMap((g,k)=>g.includes(i)?[k]:[]).join(' ')}" data-keywords="${terms[i]} ${escape(s.sections.map(c=>[c.title,...c.items].join(' ')).join(' '))}"`:''}>
+  return `<a class="service-card" href="${s.path}" ${full?`data-filter-item data-group="${groups.flatMap((g,k)=>g.includes(i)?[k]:[]).join(' ')}" data-keywords="${terms[i]} ${escape(menu[i])} ${escape(s.original.title)} ${escape(s.sections.map(c=>[c.title,...c.items].join(' ')).join(' '))}"`:''}>
    ${drawing(i)}<div><h3>${escape(s.title)}</h3>${full?`<p>${escape(s.intro.split('. ')[0])}${s.intro.includes('. ')?'.':''}</p>`:''}</div>${ic('next')}</a>`
 }
 function newsCard(n,filter=false) {
-  return `<a href="${n.path}" class="news-card" ${filter?`data-filter-item data-group="${n.date.slice(0,4)}"`:''}><time datetime="${n.date}">${date(n.date)}</time><h3>${escape(n.title)}</h3><p>${escape(n.intro)}</p>${ic('next')}</a>`
+  return `<a href="${n.path}" class="news-card" ${filter?`data-filter-item data-group="${n.date.slice(0,4)}" data-keywords="${escape(n.original.title)}"`:''}><time datetime="${n.date}">${date(n.date)}</time><h3>${escape(n.title)}</h3><p>${escape(n.intro)}</p>${ic('next')}</a>`
 }
 function filterBar(name,options){
   return `<div class="filters"><label class="search">${ic('find')}<input type="search" aria-label="${name}" placeholder="${name}" autocomplete="off"></label>
@@ -186,12 +186,12 @@ page(home,'Консалтинг для строительства и произ�
   <div class="about-photo"><img src="/assets/engineer.webp" alt="Инженер с чертежами на стройке" width="1536" height="1024" loading="lazy"></div>
   <div class="about-info">
     <h2>О компании LE’CODE</h2>
-    <p>Мы работаем со строительными и производственными компаниями с 2013 года. Помогаем получить разрешения на работы, подтвердить качество продукции и подготовить предприятие к проверке.</p>
-    <p>Наша команда подбирает специалистов, разрабатывает технические условия и регламенты, организует испытания. Среди наших проектов есть объекты в Беларуси, России, Евросоюзе и США.</p>
+    <p>С 2013 года помогаем строительным и производственным компаниям. Среди наших проектов есть объекты в Беларуси, России, Евросоюзе и США.</p>
+    ${btn('/o-nas/','О нас','file','outline')}
     <dl><div><dt>1 500<span>+</span></dt><dd>компаний-клиентов</dd></div><div><dt>12<span>+</span></dt><dd>лет в отрасли</dd></div></dl>
     ${btn(letters,'Отзывы клиентов','message','outline')}
   </div>
-</div></section>
+</div>${originalHome(services)}</section>
 <section class="wrap block news">${heading('Новости и законодательство',archive,'Все новости','file')}
   <div class="news-grid">${list(news.slice(0,3),n=>newsCard(n))}</div>
 </section>`+cta())
@@ -199,18 +199,32 @@ page(catalog,'Услуги','18 направлений консалтинга д
   top('Услуги','Выберите направление или найдите нужную услугу по названию.')+
   `<div class="wrap inside" data-filter>${filterBar('Найти услугу',[['','Все направления'],...groupNames.map((name,i)=>[i,name])])}
     <div class="service-grid full">${list(services,(_,i)=>serviceCard(i,true))}</div>${empty}</div>`+cta())
+for(const [path,label] of secondary){
+  const r=atPath.get(path)
+  const about=path==='/o-nas/'
+  const desc=about?'ООО «ЛЕКОД» — консалтинг для строительных и производственных компаний. Услуги и квалификация специалистов.':'Зарубежные партнёры ООО «ЛЕКОД» в Литве и Швейцарии и их контактные данные.'
+  page(path,r.title,desc,path,`<div class="wrap inside">${crumbs(['',label])}
+    <div class="article-layout"><article><h1>${escape(r.title)}</h1>
+    ${originalBlock(r)}</article><aside class="advice"><h2>О компании</h2>${links([...secondary,[catalog,'Услуги'],[letters,'Отзывы'],[contact,'Контакты']].filter(([url])=>url!==path).map(([url,title])=>({url,title})))}${consult()}</aside></div></div>`)
+}
 for(const s of [...services,...details]){
-  const i=s.parent??services.indexOf(s), parent=services[i]
-  const related=s.related||[], targetPrices=prices.flatMap(g=>g.rows).filter(r=>r[0]===i)
-  const siblingLinks=related.filter(j=>services[j]&&j!==i).map(j=>({url:services[j].path,title:services[j].title}))
+  const r=s.original, i=s.parent??services.indexOf(s), parent=services[i]
+  const targetPrices=prices.flatMap(g=>g.rows).filter(row=>row[0]===i)
+  const related=(s.related||[]).filter(j=>services[j]&&j!==i).map(j=>({url:services[j].path,title:services[j].title}))
+  if(s.parent!=null) related.unshift({url:parent.path,title:parent.title})
+  const subpages=details.filter(d=>d.parent===i&&s.parent==null).map(x=>({title:x.title,url:x.path}))
   const priceAnchor = s.slug==='litsenziya-mchs' ? 'mchs' : 'service-'+i
   const pres=s.parent!=null?[[parent.path,parent.title]]:[]
-  page(s.path,s.title,s.intro,catalog,
-    `<div class="wrap inside">${crumbs([catalog,'Услуги'],...pres,['',s.title])}
-    <div class="article-layout"><article><h1>${escape(s.title)}</h1><p class="lead">${escape(s.intro)}</p>
+  const shared=news.some(n=>n.path===s.path)
+  page(s.path,r.title,s.intro,catalog,
+    `<div class="wrap inside">${crumbs([catalog,'Услуги'],...pres,['',r.title])}
+    <div class="article-layout"><article>${shared?`<time datetime="${r.date}">${date(r.date)}</time>`:''}
+    <h1>${escape(r.title)}</h1>
+    <p class="notice">Требования и сроки могли измениться. Уточните условия для вашей организации у специалиста LE’CODE.</p>
     <div class="article-mobile">${consult()}</div>
-    ${list(s.sections,c=>`<section><h2>${escape(c.title)}</h2>${articleBody(c)}</section>`)}
-    ${siblingLinks.length?`<section><h2>Связанные услуги</h2>${links(siblingLinks)}</section>`:''}
+    ${originalBlock(r)}
+    ${subpages.length?`<section><h2>Подробнее по теме</h2>${links(subpages)}</section>`:''}
+    ${related.length?`<section><h2>Связанные услуги</h2>${links(related)}</section>`:''}
     </article>
     <aside class="advice">${drawing(i)}<h2>Обсудить задачу</h2><p>Уточним объём работы, сроки и стоимость для вашей компании.</p>${consult()}
     ${btn(targetPrices.length?price+'#'+priceAnchor:price,'Прайс-лист','file','outline')}
@@ -228,31 +242,40 @@ function priceId(i,section,row,name) {
   const inPreviousSection=prices.slice(0,section).some(p=>p.rows.some(r=>r[0]===i))
   return firstInSection&&!inPreviousSection ? 'id="service-'+i+'"' : ''
 }
+const priceData=wpPrices(prices)
 page(price,'Прайс-лист','Стоимость услуг ООО «ЛЕКОД» в белорусских рублях на 1 февраля 2026 года. Сертификация, лицензирование, ВЭД, подбор персонала.',price,
   top('Прайс-лист','Цены в белорусских рублях (BYN) на 1 февраля 2026 года.',`<button class="btn outline" data-print>${ic('print')}Распечатать</button>`)+
   `<div class="wrap inside" data-filter>
   ${filterBar('Найти услугу в прайсе',[['','Все разделы'],...prices.map((g,i)=>[i,g.title])])}
-  ${list(prices,(g,k)=>`<section class="prices" data-section><h2>${g.title}</h2>
-   <div class="price-list">${list(g.rows,([i,n,d,p],j)=>`<div class="price-row" data-filter-item data-group="${k}" ${priceId(i,k,j,n)}>
-    <a href="${pricePage(i,n)}">${n}</a><p>${d}</p><strong>${p}<small>${p==='По запросу'?'':' BYN'}</small></strong></div>`)}</div></section>`)}
-  ${empty}<p class="note">Госпошлины, выдачу разрешительных документов, услуги нотариуса, переводчиков и государственных органов заказчик оплачивает отдельно.</p></div>`+cta())
-page(archive,'Новости и законодательство','Архив новостей и изменений законодательства Беларуси в сфере строительства, сертификации и производства за 2013–2026 годы.',archive,
-  top('Новости и законодательство','Информация отражает положение дел на дату каждой публикации.')+
+  <div class="price-labels">${priceData.titles.map(t=>`<span>${escape(t)}</span>`).join(" ")}</div>
+  ${list(priceData.blocks,(g,k)=>`<section class="prices" data-section><h2>${escape(g.label)}</h2>
+    <div class="price-list">${list(g.rows,({service:i,shortTitle,title,amount,desc,sub},j)=>`<div class="price-row" data-filter-item data-group="${k}" data-keywords="${escape(shortTitle)}" ${priceId(i,k,j,shortTitle)}>
+     <div><a href="${pricePage(i,shortTitle)}">${escape(title)}</a> ${sub?`<small class="rent">${escape(sub)} оплачивается отдельно</small>`:''}</div>
+     <p>${escape(desc||'Комплект инструментов и оборудования для лицензии МЧС.')}</p>
+     <strong>${escape(amount)}<small>${amount==='По запросу'?'':' BYN'}</small></strong></div>`)}</div>
+   </section>`)}
+  ${empty}<div class="note">${list(priceData.notes,t=>`<p>${escape(t)}</p>`)}</div></div>`+cta())
+page(archive,'Новости / Законодательство','Архив новостей и изменений законодательства Беларуси в сфере строительства, сертификации и производства за 2013–2026 годы.',archive,
+  top('Новости / Законодательство','Информация отражает положение дел на дату каждой публикации.')+
   `<div class="wrap inside" data-filter>${filterBar('Поиск по новостям',[['','Все годы'],...Array.from(new Set(news.map(n=>n.date.slice(0,4))),y=>[y,y])])}
   <div class="news-grid">${list(news,n=>newsCard(n,true))}</div>${empty}</div>`+cta())
 for(const [index,n] of news.entries()){
+  if(n.sharesPage)continue
+  const r=n.original, heading=r.title+(r.id===1224?" — 2016 год":"")
   const more=news.slice(index+1,index+4)
   if(more.length<3) more.push(...news.slice(0,3-more.length))
-  page(n.path,n.title,n.intro,archive,`<div class="wrap inside">${crumbs([archive,'Новости'],['',n.title])}
+  page(n.path,heading,n.intro,archive,`<div class="wrap inside">${crumbs([archive,'Новости'],['',n.title])}
   <div class="article-layout"><article><time datetime="${n.date}">${date(n.date)}</time>
-    <h1>${escape(n.title)}</h1><p class="lead">${escape(n.intro)}</p>
-    ${articleBody(n)}<p class="note">Материал опубликован ${date(n.date)} С тех пор требования могли измениться.</p>
+    <h1>${escape(heading)}</h1>
+    <p class="notice">Архивная публикация. Нормы и требования приведены на дату публикации и могли измениться.</p>
+    ${r.id===1224?`<p class="current-service"><a class="underline" href="${byId.get(1230).path}">Перейти к описанию услуги</a></p>`:''}
+    ${originalBlock(r)}
     ${btn(archive,'Все новости','file','outline')}</article>
     <aside class="other"><h2>Другие публикации</h2>${list(more,x=>newsCard(x))}</aside>
   </div></div>`+cta())
 }
 page(letters,'Отзывы клиентов','46 благодарственных писем клиентов LE’CODE. Оригиналы отзывов о сопровождении аттестации, сертификации и лицензирования.',letters,
-  top('Отзывы клиентов','Нажмите на письмо, чтобы прочитать его целиком.')+
+  top('Отзывы','Нажмите на письмо, чтобы прочитать его целиком.')+
   `<div class="wrap inside" data-filter>${filterBar('Найти компанию',[])}
   <div class="letters">${list(reviews,(r,i)=>`<button class="letter" data-filter-item data-letter="${i}"><span class="paper"><img loading="lazy" src="/assets/letters/${r.file}" alt="">${ic('zoom')}</span><span>${escape(r.title)}</span></button>`)}</div>${empty}</div>
   <dialog class="viewer" aria-labelledby="letter-title">
@@ -266,24 +289,21 @@ const route='https://yandex.by/maps/?rtext=~53.93514%2C27.49469'
 page(contact,'Контакты',location+'. ООО «ЛЕКОД». Телефоны, электронная почта, мессенджеры и схема проезда.',contact,
   top('Контакты')+`<div class="wrap inside">
   <div class="contact-grid">
-   <div><h2>ООО «ЛЕКОД»</h2><p>${location}<br>БЦ «Виктория Олимп», 2-й этаж</p>
-    <div class="contact-block">${ic('phone')}<div>${tel(phone)}
-     <details><summary>Все городские номера</summary>
-       <span>Телефон / факс</span>${list(['92','93','94'],n=>tel('+375 (17) 308-70-'+n))}
-       <span>Телефон</span>${list(['93','94','95'],n=>tel('+375 (17) 308-72-'+n))}
-     </details></div></div>
-    ${list(mobile,(n,i)=>`<div class="contact-block">${ic('message')}<div>${tel(n)}<div class="channels"><a href="${telegram(i)}">Telegram</a><a href="${viber(i)}">Viber</a></div></div></div>`)}
-    <div class="contact-block">${ic('mail')}<a href="mailto:${email}">${email}</a></div>
+   <div><h2>ООО «ЛЕКОД»</h2><p>220020, г. Минск, пр. Победителей, д. 103, офис 207<br>Бизнес -центр «Виктория Олимп», 2 этаж</p>
+    <div class="contact-block">${ic('phone')}<div><span class="contact-kind">тел/факс:</span> ${tel('+375 (17) 308 70 91')} <span class="extra-numbers">(${['92','93','94'].map(n=>`<a href="tel:+3751730870${n}">${n}</a>`).join(', ')})</span></div></div>
+    <div class="contact-block">${ic('phone')}<div><span class="contact-kind">тел:</span> ${tel('+375 (17) 308 72 93')} <span class="extra-numbers">(${['94','95'].map(n=>`<a href="tel:+3751730872${n}">${n}</a>`).join(', ')})</span></div></div>
+    ${list(['+375 (29) 1 704 704','+375 (29) 130 99 00'],(n,i)=>`<div class="contact-block">${ic('message')}<div><span class="contact-kind">моб:</span> ${tel(n)}<div class="channels"><a href="${telegram(i)}">Telegram</a><a href="${viber(i)}">Viber</a></div></div></div>`)}
+    <div class="contact-block">${ic('mail')}<div><span class="contact-kind">e-mail:</span> <a href="mailto:${email}">${email}</a></div></div>
     <p>УНП 191900744</p>
    </div>
    <div><img class="office" alt="Вход в бизнес-центр «Виктория Олимп»" src="/assets/office.webp" width="608" height="391">
     <div class="route">${btn(route,'Построить маршрут','pin','primary')}<button class="btn outline" data-copy="${location}">${ic('copy')}<span>Скопировать адрес</span></button></div>
    </div>
   </div>
-  <h2>Схема проезда</h2>
+  <h2 class="map-heading">СХЕМА РАСПОЛОЖЕНИЯ</h2>
   <iframe title="Офис LE’CODE на Яндекс Картах" loading="lazy" class="map" src="https://yandex.ru/map-widget/v1/?scroll=false&amp;source=constructor-api&amp;um=constructor%3A_eDpn6NEyuQHIlsBGXF5wdEFh-6t_SSy"></iframe>
   </div>`)
-const urls=[...pages].map(p=>`<url><loc>${SITE+p}</loc></url>`).join('\n')
+const urls=[...pages].filter(path=>canonicalPath(path)===path).map(p=>`<url><loc>${SITE+p}</loc></url>`).join('\n')
 writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`)
 writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`)
 console.log(`Generated ${pages.size} public pages`)
@@ -295,3 +315,14 @@ for(const [path,width,label] of [['/mobile/',390,'Мобильная верси�
   <script>const frame=document.querySelector('iframe');function fit(){const w=${width}===390?Math.min(390,innerWidth):Math.max(1440,innerWidth);const scale=Math.min(1,innerWidth/w);Object.assign(frame.style,{width:w+'px',height:(innerHeight/scale)+'px',transform:'scale('+scale+') translateX(-50%)'})}fit();window.addEventListener('resize',fit)</script></body></html>`)
 }
 
+
+// Preserve previews and old shared URLs without adding aliases to the sitemap.
+for (const [path,target] of Object.entries(redirects.paths)) {
+  if (!pages.has(target)) throw Error('Missing redirect target '+target)
+  const dest='../'.repeat(path.split('/').filter(Boolean).length)+target.slice(1)
+  output(path,`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="${SITE+target}">
+<meta http-equiv="refresh" content="0; url=${dest}"><title>Страница переехала — LE’CODE</title></head>
+<body><main><a href="${dest}">Перейти на новую страницу</a></main></body></html>`)
+}
+writeFileSync('dist/assets/legacy-query.js',previewQueryScript())
