@@ -196,6 +196,16 @@ check(sitemap.length === indexable.length && indexable.every(p => sitemap.includ
 const reachable = new Set(['/'])
 const teamPaths = ['/o-nas/', '/kontakti/']
 const roster = demo ? data('team-demo', 12) : []
+const aboutPath = '/o-nas/'
+const aboutTags = pages.get(aboutPath)?.tags ?? []
+const sections = demo ? ['team', 'history', 'company-info'] : ['history', 'company-info']
+const positions = sections.map(id => aboutTags.findIndex(t => t.id === id))
+check(positions.every((p, i) => p >= 0 && (!i || p > positions[i - 1])), aboutPath, 'Проверьте порядок разделов страницы «О нас»')
+const years = aboutTags.filter(t => t.role === 'tab').map(t => t['aria-controls'])
+const events = aboutTags.filter(t => t.class === 'milestone').map(t => t.id)
+check(years.length === events.length && years.length > 1 &&
+  years.every((id, i) => /^story-\d{4}$/.test(id) && id === events[i] && (!i || id > years[i-1])),
+  aboutPath, 'Проверьте связь дат с событиями и хронологию')
 for (const [path, {tags,ids}] of pages) {
   const visible = demo && teamPaths.includes(path)
   check(ids.has('team') === visible, path, 'Проверьте видимость демонстрационной команды')

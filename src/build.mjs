@@ -1,4 +1,5 @@
 import {serviceLanding, pagePhoto} from './service-landing.mjs'
+import {companyStory} from './about.mjs'
 import {rates, code, ratesFor, anchor, priceTarget} from './rates.mjs'
 import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices, previewQueryScript } from './wordpress.mjs'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
@@ -144,7 +145,7 @@ ${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <meta property="og:image" content="${assetBase}/assets/${photo||(path===home?'lecode/minsk':'architecture')}.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
-<link rel="stylesheet" href="/assets/reading.css">${extra}${team.length && [home,about,contact].includes(path) ? '<link rel="stylesheet" href="/assets/team.css">' : ''}
+<link rel="stylesheet" href="/assets/reading.css">${extra}${team.length && [home,about,contact].includes(path) ? '<link rel="stylesheet" href="/assets/team.css">' : ''}${path === about ? '<link rel="stylesheet" href="/assets/about.css"><script defer src="/assets/about.js"></script>' : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script><script defer src="/assets/site.js"></script>${body.includes('data-rate="')?'<script defer src="/assets/rates.js"></script>':''}</head>
 <body>${header(active)}<main id="main">${body}</main>${footer()}</body></html>`)
 }
@@ -273,12 +274,15 @@ page(catalog,'Услуги','18 направлений консалтинга д
 {
   const [path,label]=secondary[0]
   const r=atPath.get(path)
-  const aboutTitle = `<h1>${escape(r.title)}</h1>`
-  const desc='ООО «ЛЕКОД» — консалтинг для строительных и производственных компаний. Услуги и квалификация специалистов.'
-  const related=links([[catalog,'Услуги'],[letters,'Отзывы'],[contact,'Контакты']].map(([url,title])=>({url,title})))
-  page(path,r.title,desc,path,`<div class="wrap inside">${crumbs(['',label])}
-    <div class="article-layout"><article>${teamLink ? `<div class="between">${aboutTitle}${teamLink}</div>` : aboutTitle}
-    ${originalBlock(r)}</article><aside class="advice"><h2>О компании</h2>${related}${consult()}</aside></div>${teamSection}</div>`)
+  const desc='История LE’CODE с 2013 года, проекты и направления работы. Консалтинг для строительных и производственных компаний.'
+  const shortcut = team.length ? '#history' : '#company-info'
+  page(path,r.title,desc,path,`<div class="wrap inside company-page">${crumbs(['',label])}
+    <div class="company-intro"><h1>${escape(r.title)}</h1>
+      <a class="text-link" href="${shortcut}">${team.length ? 'История компании' : 'LE’CODE сегодня'}${ic('down')}</a>
+    </div>
+    ${teamSection}
+    ${companyStory(r,services,catalog,contact,consult)}
+  </div>`)
 }
 const descriptions = new Map(prices.flatMap(group=>group.rows).map(([symbol,,text],k)=>[code(k+1),[symbol,text]]))
 const letterViewer = `<dialog class="viewer" aria-labelledby="letter-title">
