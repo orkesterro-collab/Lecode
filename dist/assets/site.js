@@ -89,7 +89,9 @@ if(directory){
   const items=all('[data-filter-item]',directory)
   const search=one('input',directory), select=one('select',directory)
   const normalize = s => s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-яі0-9]+/g,' ').trim()
-  const index=items.map(item=>normalize(item.textContent+' '+(item.dataset.keywords||'')))
+  const makeIndex=()=>items.map(item=>normalize(item.textContent+' '+(item.dataset.keywords||'')))
+  let index=makeIndex()
+  document.addEventListener('ratesupdated',()=>{ index=makeIndex(); update() })
   function update(){
     const group=select?.value
     const query=normalize(search.value).split(' ')

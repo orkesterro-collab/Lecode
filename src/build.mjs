@@ -1,3 +1,4 @@
+import {rates, code, ratesFor, anchor, priceTarget} from './rates.mjs'
 import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices, previewQueryScript } from './wordpress.mjs'
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -109,7 +110,7 @@ ${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
 <link rel="stylesheet" href="/assets/reading.css">
-<script type="application/ld+json">${JSON.stringify(org)}</script><script defer src="/assets/site.js"></script></head>
+<script type="application/ld+json">${JSON.stringify(org)}</script><script defer src="/assets/site.js"></script>${body.includes('data-rate="')?'<script defer src="/assets/rates.js"></script>':''}</head>
 <body>${header(active)}<main id="main">${body}</main>${footer()}</body></html>`)
 }
 const crumbs = (...pairs) => `<nav aria-label="Хлебные крошки" class="crumbs"><a href="/">Главная</a>${list(pairs,([u,l])=>ic('next')+(u?`<a href="${u}">${escape(l)}</a>`:`<span>${escape(l)}</span>`))}</nav>`
@@ -209,52 +210,63 @@ for(const [path,label] of secondary){
 }
 for(const s of [...services,...details]){
   const r=s.original, i=s.parent??services.indexOf(s), parent=services[i]
-  const targetPrices=prices.flatMap(g=>g.rows).filter(row=>row[0]===i)
+  const targetPrices=ratesFor(s,services,details)
   const related=(s.related||[]).filter(j=>services[j]&&j!==i).map(j=>({url:services[j].path,title:services[j].title}))
   if(s.parent!=null) related.unshift({url:parent.path,title:parent.title})
   const subpages=details.filter(d=>d.parent===i&&s.parent==null).map(x=>({title:x.title,url:x.path}))
-  const priceAnchor = s.slug==='litsenziya-mchs' ? 'mchs' : 'service-'+i
+  const priceLink = targetPrices.length ? price+'#'+anchor(targetPrices[0].key) : price
+  const oldPrices = s===services[0] || s===details[1]
+  const disclaimer = oldPrices ? 'В описании ниже есть архивные цены. Текущую стоимость уточняйте по прайсу или у специалиста LE’CODE.' :
+    'Требования и сроки могли измениться. Уточните условия для вашей организации у специалиста LE’CODE.'
   const pres=s.parent!=null?[[parent.path,parent.title]]:[]
   const shared=news.some(n=>n.path===s.path)
   page(s.path,r.title,s.intro,catalog,
     `<div class="wrap inside">${crumbs([catalog,'Услуги'],...pres,['',r.title])}
     <div class="article-layout"><article>${shared?`<time datetime="${r.date}">${date(r.date)}</time>`:''}
-    <h1>${escape(r.title)}</h1>
-    <p class="notice">Требования и сроки могли измениться. Уточните условия для вашей организации у специалиста LE’CODE.</p>
+    <h1>${escape(r.title)}</h1>${serviceRates(targetPrices,priceLink)}
+    <p class="notice">${disclaimer}</p>
     <div class="article-mobile">${consult()}</div>
     ${originalBlock(r)}
     ${subpages.length?`<section><h2>Подробнее по теме</h2>${links(subpages)}</section>`:''}
     ${related.length?`<section><h2>Связанные услуги</h2>${links(related)}</section>`:''}
     </article>
     <aside class="advice">${drawing(i)}<h2>Обсудить задачу</h2><p>Уточним объём работы, сроки и стоимость для вашей компании.</p>${consult()}
-    ${btn(targetPrices.length?price+'#'+priceAnchor:price,'Прайс-лист','file','outline')}
+    ${btn(priceLink,'Прайс-лист','file','outline')}
     ${tel(phone)}</aside></div></div>`)
 }
-function pricePage(i, name) {
-  if(name==='Лицензия МЧС') return '/litsenziya-mchs/'
-  if(name==='Лицензия МВД') return '/litsenziya-mvd/'
-  return services[i].path
-}
-function priceId(i,section,row,name) {
-  if(name==='Лицензия МЧС')return 'id="mchs"'
-  if(i===4)return name==='Лицензия МВД' ? 'id="service-4"' : ''
-  const firstInSection=prices[section].rows.findIndex(r=>r[0]===i)===row
-  const inPreviousSection=prices.slice(0,section).some(p=>p.rows.some(r=>r[0]===i))
-  return firstInSection&&!inPreviousSection ? 'id="service-'+i+'"' : ''
+function serviceRates(rows,link) {
+  if (!rows.length) return ''
+  return `
+    <section class="service-rates" aria-label="Стоимость услуг">
+    <div class="rate-head"><h2>Стоимость</h2><a href="${link}">Прайс-лист ${ic('next')}</a></div>
+    ${list(rows,({key,name,amount})=>`<a class="rate-line" data-rate="${key}" href="${price}#${anchor(key)}">
+      <span data-rate-name>${escape(name)}</span>
+      <strong data-rate-price>${escape(amount)}</strong></a>`)}
+  </section>`
 }
 const priceData=wpPrices(prices)
-page(price,'Прайс-лист','Стоимость услуг ООО «ЛЕКОД» в белорусских рублях на 1 февраля 2026 года. Сертификация, лицензирование, ВЭД, подбор персонала.',price,
-  top('Прайс-лист','Цены в белорусских рублях (BYN) на 1 февраля 2026 года.',`<button class="btn outline" data-print>${ic('print')}Распечатать</button>`)+
+let position=0
+function priceLine(row,group) {
+  const {key,name,amount}=rates.get(code(++position))
+  // Long original labels preserve qualifications such as the applicable regulation.
+  const scope=!row.repeat && !row.shortTitle.includes(row.title) ? row.title : ''
+  return `<div class="price-row" data-filter-item data-group="${group}" data-rate="${key}" id="${anchor(key)}">
+     <div><a data-rate-name href="${priceTarget({...row,key},services)}">${escape(name)}</a>
+       ${scope?`<small class="rate-scope">${escape(scope)}</small>`:''}
+       ${row.sub?`<small class="rent">${escape(row.sub)} оплачивается отдельно</small>`:''}</div>
+     <p>${escape(row.desc||'Комплект инструментов и оборудования для лицензии МЧС.')}</p>
+     <strong data-rate-price>${escape(amount)}</strong></div>`
+}
+page(price,'Прайс-лист','Стоимость услуг ООО «ЛЕКОД» в белорусских рублях. Сертификация, лицензирование, ВЭД, подбор персонала.',price,
+  top('Прайс-лист','Цены указаны в белорусских рублях (BYN).',`<button class="btn outline" data-print>${ic('print')}Распечатать</button>`)+
   `<div class="wrap inside" data-filter>
   ${filterBar('Найти услугу в прайсе',[['','Все разделы'],...prices.map((g,i)=>[i,g.title])])}
   <div class="price-labels">${priceData.titles.map(t=>`<span>${escape(t)}</span>`).join(" ")}</div>
   ${list(priceData.blocks,(g,k)=>`<section class="prices" data-section><h2>${escape(g.label)}</h2>
-    <div class="price-list">${list(g.rows,({service:i,shortTitle,title,amount,desc,sub},j)=>`<div class="price-row" data-filter-item data-group="${k}" data-keywords="${escape(shortTitle)}" ${priceId(i,k,j,shortTitle)}>
-     <div><a href="${pricePage(i,shortTitle)}">${escape(title)}</a> ${sub?`<small class="rent">${escape(sub)} оплачивается отдельно</small>`:''}</div>
-     <p>${escape(desc||'Комплект инструментов и оборудования для лицензии МЧС.')}</p>
-     <strong>${escape(amount)}<small>${amount==='По запросу'?'':' BYN'}</small></strong></div>`)}</div>
+    <div class="price-list">${list(g.rows,row=>priceLine(row,k))}</div>
    </section>`)}
-  ${empty}<div class="note">${list(priceData.notes,t=>`<p>${escape(t)}</p>`)}</div></div>`+cta())
+  ${empty}<div class="note"><p>${escape(priceData.notes[0])}</p>
+  <details><summary>Дата исходного прайса</summary><p>${escape(priceData.notes[1])}</p></details></div></div>`+cta())
 page(archive,'Новости / Законодательство','Архив новостей и изменений законодательства Беларуси в сфере строительства, сертификации и производства за 2013–2026 годы.',archive,
   top('Новости / Законодательство','Информация отражает положение дел на дату каждой публикации.')+
   `<div class="wrap inside" data-filter>${filterBar('Поиск по новостям',[['','Все годы'],...Array.from(new Set(news.map(n=>n.date.slice(0,4))),y=>[y,y])])}

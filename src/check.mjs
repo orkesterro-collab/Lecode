@@ -1,3 +1,4 @@
+import {rates, ratesFor, anchor} from './rates.mjs'
 import {restore, redirects, byId, atPath} from './wordpress.mjs'
 const demo = process.argv.includes('--pages')
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -213,6 +214,24 @@ for (const r of reviews) {
   check(nonempty(r.title) && URL.canParse(r.source) && files.has('/assets/letters/' + r.file) &&
     pages.get('/otzyivyi/')?.html.includes('/assets/letters/' + r.file + '"'), r.file, 'Проверьте скан и данные отзыва')
 }
+// The service pages and list must address the same rates even after sheet sorting.
+const displayed = new Set()
+for (const item of [...services,...details,null]) {
+  const path = item?.path || main[4]
+  const expected = item ? ratesFor(item,services,details) : [...rates.values()]
+  const {tags,html}=pages.get(path)
+  const mapped=tags.filter(t=>'data-rate' in t)
+  check(mapped.length===expected.length && new Set(mapped.map(t=>t['data-rate'])).size===mapped.length, path, 'Проверьте число тарифов')
+  for (const rate of expected) {
+    const row=mapped.find(t=>t['data-rate']===rate.key)
+    check(row && (item ? row.href.endsWith('/prays-list/#'+anchor(rate.key)) : row.id===anchor(rate.key)), path, 'Привязка тарифа '+rate.key)
+    if(item)displayed.add(rate.key)
+  }
+  for(const field of ['data-rate-name','data-rate-price'])
+    check(tags.filter(t=>field in t).length===mapped.length,path,'Пропущено поле тарифа '+field)
+  check(Boolean(mapped.length)===html.includes('/assets/rates.js"'),path,'Проверьте обновление цен')
+}
+for(const key of rates.keys())check(displayed.has(key),key,'В прайсе есть позиция без страницы услуги')
 if (errors.size) {
   for (const [problem, places] of errors) {
     console.error(problem, '—', [...places].slice(0, 4).join(', '), places.size > 4 ? '(всего ' + places.size + ')' : '')
