@@ -2,8 +2,9 @@
 ;(() => {
   // The main price list owns all live values, including the hero's starting price.
   const syncPrice = () => {
-    document.querySelector('[data-start-price]').textContent =
-      document.querySelector('[data-rate="LC10"] [data-rate-price]').textContent
+    const target = document.querySelector('[data-start-price]')
+    const firstRate = document.querySelector('.att-rate [data-rate-price]')
+    if (target && firstRate) target.textContent = firstRate.textContent
   }
   syncPrice()
   document.addEventListener('ratesupdated', syncPrice)
@@ -29,10 +30,15 @@
   const telegram = form.querySelector('[data-channel="telegram"]')
   const emailLink = mail.href
   const chatLink = telegram.href
-  const subject = encodeURIComponent('Аттестация в строительстве')
+  const service = form.closest('[data-service]').dataset.service
+  const subject = encodeURIComponent(service)
+  const topic = () => {
+    const option = select.selectedOptions[0].textContent
+    return option.charAt(0).toLowerCase() + option.slice(1)
+  }
   const draft = () => [
-    'Здравствуйте! Нужна консультация по аттестации в строительстве.',
-    'Задача — ' + select.selectedOptions[0].textContent.toLowerCase() + '.',
+    'Здравствуйте! Меня интересует услуга «' + service + '».',
+    'Задача — ' + topic() + '.',
     text.value.trim()
   ].filter(Boolean).join('\n')
 
