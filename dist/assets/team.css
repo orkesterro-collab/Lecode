@@ -1,0 +1,31 @@
+/* Team links and profiles for the GitHub Pages preview. */
+.about-info p{margin-bottom:18px}
+.about-info .btn,.team-about{vertical-align:middle}
+.team-about{margin-inline-start:clamp(12px,2vw,24px)}
+.team-about .i{color:var(--accent)}
+.team-link{gap:6px;min-height:44px;color:#81400c}
+.team-link .i{stroke-width:2.2}
+.between:has(.team-link){flex-wrap:wrap;gap:4px 12px}
+#team{margin-top:clamp(42px,5vw,76px);border-top:1px solid var(--line);padding-top:clamp(28px,3.4vw,50px)}
+.team-note{margin-top:9px;color:var(--muted);font-size:.94rem}
+.team-grid{
+  margin:30px 0 0;padding:0;list-style:none;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:38px var(--gap)
+}
+.team-card{overflow-wrap:anywhere;break-inside:avoid}
+.team-card img{width:100%;aspect-ratio:4/5;border-radius:var(--round);background:var(--light)}
+.team-card h3{margin:15px 0 0;font-size:1.07rem;line-height:1.35;font-weight:620;letter-spacing:-.018em;text-wrap:balance}
+.team-card h3 span{display:block;font-size:1.35rem;letter-spacing:-.032em;font-weight:770}
+.team-role{color:var(--muted);margin-top:5px;line-height:1.4;font-size:.97rem;text-wrap:pretty}
+@media(max-width:1020px){
+  .team-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 18px}
+}
+@media(max-width:760px){
+  .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px var(--gap);margin-top:20px}
+  .team-note,.team-role{font-size:clamp(.82rem,3.48vw,.93rem);line-height:1.4}
+  .team-card h3{margin-top:10px;font-size:clamp(.875rem,3.85vw,1.07rem)}
+  .team-card h3 span{font-size:clamp(1.06rem,4.65vw,1.25rem)}
+  .team-role{margin-top:4px}
+  .team-link{font-size:.94rem;gap:4px}
+}
+@media print{.team-link,#team{display:none}}

@@ -12,6 +12,8 @@ const news = read('news'), menu = read('menu')
 if (menu.length !== services.length) throw Error('Service menu mismatch')
 const SITE = 'https://lecode.by'
 const demo = process.argv.includes('--pages')
+// Fictional profiles are only for the GitHub Pages preview.
+const team = demo ? read('team-demo') : []
 const assetBase = demo ? 'https://orkesterro-collab.github.io/Lecode' : SITE
 const home = '/', catalog = '/category/services/', archive = '/category/news_laws/', price = '/prays-list/', contact = '/kontakti/', letters = '/otzyivyi/'
 const navigation = [[home,'Главная'],[catalog,'Услуги'],[price,'Прайс-лист'],[letters,'Отзывы'],[archive,'Новости'],[contact,'Контакты']]
@@ -31,7 +33,21 @@ const brand = `<a class="brand" href="/" aria-label="LE’CODE — главна�
 const canonicalPath = path => path === byId.get(1224).path ? byId.get(1230).path : path
 const pages = new Set()
 restore(services,details,news,reviews)
-const secondary = [['/o-nas/','О нас']]
+const about = '/o-nas/'
+const secondary = [[about,'О нас']]
+const teamLink = team.length ? `<a class="text-link team-link" href="#team">Команда${ic('down')}</a>` : ''
+const teamSection = team.length ? `
+  <section id="team" aria-labelledby="team-title" data-nosnippet>
+    <h2 id="team-title">Наша команда</h2>
+    <p class="team-note">Демоверсия. Все сотрудники вымышлены.</p>
+    <ul class="team-grid" role="list">${list(team, ([id, surname, name, role]) => `
+      <li class="team-card">
+        <img src="/assets/team/${escape(id)}.webp" alt="" width="544" height="680" loading="lazy" decoding="async">
+        <h3><span>${escape(surname)}</span> ${escape(name)}</h3>
+        <p class="team-role">${escape(role)}</p>
+      </li>`)}
+    </ul>
+  </section>` : ''
 const destinations = new Map([...news,...services,...details].map(s=>[new URL(s.source).pathname,s.path]))
 for (const [p] of [...navigation,...secondary]) destinations.set(p,p)
 destinations.set('/20-08-2012-novyie-pravila-sertifikatsiya-rabot-i-uslug-v-stroitelstve/',services[2].path)
@@ -121,7 +137,7 @@ ${demo&&path==='/'?'<script defer src="/assets/legacy-query.js"></script>':''}
 <meta property="og:image" content="${assetBase}/assets/${photo||(path===home?'lecode/minsk':'architecture')}.webp"><meta property="og:locale" content="ru_BY">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/mobile.css" media="(max-width: 760px)">
-<link rel="stylesheet" href="/assets/reading.css">${extra}
+<link rel="stylesheet" href="/assets/reading.css">${extra}${team.length && [home,about,contact].includes(path) ? '<link rel="stylesheet" href="/assets/team.css">' : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script><script defer src="/assets/site.js"></script>${body.includes('data-rate="')?'<script defer src="/assets/rates.js"></script>':''}</head>
 <body>${header(active)}<main id="main">${body}</main>${footer()}</body></html>`)
 }
@@ -231,7 +247,7 @@ page(home,'Консалтинг для строительства и произ�
   <div class="about-info">
     <h2>О компании LE’CODE</h2>
     <p>С 2013 года помогаем строительным и производственным компаниям. Среди наших проектов есть объекты в Беларуси, России, Евросоюзе и США.</p>
-    ${btn('/o-nas/','О нас','file','outline')}
+    ${btn(about,'О нас','file','outline')}${team.length ? ` <a class="text-link team-about" href="${about}#team">Наша команда${ic('next')}</a>` : ''}
     <dl><div><dt>1 500<span>+</span></dt><dd>компаний-клиентов</dd></div><div><dt>12<span>+</span></dt><dd>лет в отрасли</dd></div></dl>
     ${btn(letters,'Отзывы клиентов','message','outline')}
   </div>
@@ -250,11 +266,12 @@ page(catalog,'Услуги','18 направлений консалтинга д
 {
   const [path,label]=secondary[0]
   const r=atPath.get(path)
+  const aboutTitle = `<h1>${escape(r.title)}</h1>`
   const desc='ООО «ЛЕКОД» — консалтинг для строительных и производственных компаний. Услуги и квалификация специалистов.'
   const related=links([[catalog,'Услуги'],[letters,'Отзывы'],[contact,'Контакты']].map(([url,title])=>({url,title})))
   page(path,r.title,desc,path,`<div class="wrap inside">${crumbs(['',label])}
-    <div class="article-layout"><article><h1>${escape(r.title)}</h1>
-    ${originalBlock(r)}</article><aside class="advice"><h2>О компании</h2>${related}${consult()}</aside></div></div>`)
+    <div class="article-layout"><article>${teamLink ? `<div class="between">${aboutTitle}${teamLink}</div>` : aboutTitle}
+    ${originalBlock(r)}</article><aside class="advice"><h2>О компании</h2>${related}${consult()}</aside></div>${teamSection}</div>`)
 }
 const descriptions = new Map(prices.flatMap(group=>group.rows).map(([symbol,,text],k)=>[code(k+1),[symbol,text]]))
 const letterViewer = `<dialog class="viewer" aria-labelledby="letter-title">
@@ -333,7 +350,7 @@ page(letters,'Отзывы клиентов','46 благодарственны�
 const location = '220020, г. Минск, пр. Победителей, 103, офис 207'
 const route='https://yandex.by/maps/?rtext=~53.93514%2C27.49469'
 page(contact,'Контакты',location+'. ООО «ЛЕКОД». Телефоны, электронная почта, мессенджеры и схема проезда.',contact,
-  top('Контакты')+`<div class="wrap inside">
+  top('Контакты','',teamLink)+`<div class="wrap inside">
   <div class="contact-grid">
    <div><h2>ООО «ЛЕКОД»</h2><p>220020, г. Минск, пр. Победителей, д. 103, офис 207<br>Бизнес -центр «Виктория Олимп», 2 этаж</p>
     <div class="contact-block">${ic('phone')}<div><span class="contact-kind">тел/факс:</span> ${tel('+375 (17) 308 70 91')} <span class="extra-numbers">(${['92','93','94'].map(n=>`<a href="tel:+3751730870${n}">${n}</a>`).join(', ')})</span></div></div>
@@ -348,7 +365,7 @@ page(contact,'Контакты',location+'. ООО «ЛЕКОД». Телефо�
   </div>
   <h2 class="map-heading">СХЕМА РАСПОЛОЖЕНИЯ</h2>
   <iframe title="Офис LE’CODE на Яндекс Картах" loading="lazy" class="map" src="https://yandex.ru/map-widget/v1/?scroll=false&amp;source=constructor-api&amp;um=constructor%3A_eDpn6NEyuQHIlsBGXF5wdEFh-6t_SSy"></iframe>
-  </div>`)
+  ${teamSection}</div>`)
 const urls=[...pages].filter(path=>canonicalPath(path)===path).map(p=>`<url><loc>${SITE+p}</loc></url>`).join('\n')
 writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`)
 writeFileSync('dist/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`)

@@ -194,6 +194,18 @@ for (const group of Object.values(redirects.query)) for (const [id,target] of Ob
 const indexable = publicPaths.filter(p => p !== byId.get(1224).path)
 check(sitemap.length === indexable.length && indexable.every(p => sitemap.includes(origin + p)), 'sitemap.xml', 'Есть лишние, пропущенные или повторные адреса')
 const reachable = new Set(['/'])
+const teamPaths = ['/o-nas/', '/kontakti/']
+const roster = demo ? data('team-demo', 12) : []
+for (const [path, {tags,ids}] of pages) {
+  const visible = demo && teamPaths.includes(path)
+  check(ids.has('team') === visible, path, 'Проверьте видимость демонстрационной команды')
+  const portraits = tags.filter(t => t.tag === 'img' && t.src?.includes('/assets/team/'))
+  const count = visible ? roster.length : 0
+  check(portraits.length === count && tags.filter(t => t.class === 'team-card').length === count &&
+    new Set(portraits.map(t => t.src)).size === count &&
+    portraits.every((t,i) => t.src.endsWith('/team/'+roster[i][0]+'.webp')),
+    path, 'Проверьте карточки команды и порядок портретов')
+}
 for (const p of reachable) for (const next of pages.get(p)?.links ?? []) reachable.add(next)
 for (const p of publicPaths) check(reachable.has(p), p, 'Нет пути от главной по ссылкам')
 for (const p of [...main, ...previews]) check(pages.has(p), p, 'Не создан обязательный раздел')
