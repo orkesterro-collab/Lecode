@@ -1,6 +1,6 @@
 /* Handheld layout. Loaded only on viewports up to 760 px. */
 @media screen {
-  :root{--gutter:5.15%;--head:clamp(80px,22vw,96px);--round:5px;--gap:12px}
+  :root{--gutter:5.15%;--head:clamp(80px,22vw,96px);--round:10px;--gap:12px}
   .quick{display:none}
   .head>.brand{width:min(50vw,200px)}
   .foot-main .brand{width:182px}
@@ -19,53 +19,67 @@
   .section-title{margin-bottom:22px;gap:12px}
   .section-title .text-link{font-size:.93rem;gap:7px}
   .section-title .text-link .i{width:17px}
-  .minsk{background:#f6f5f3}
-  .minsk picture{inset:auto 0 0;height:clamp(265px,86vw,460px)}
-  .minsk img{object-position:50% 71%}
-  .minsk picture::after{background:linear-gradient(180deg,#f6f5f3 0%,#f6f5f3df 17%,transparent 43%)}
-  .skyline-copy{justify-content:flex-start;min-height:0;padding-block:30px clamp(235px,71vw,390px)}
-  .skyline-copy h1{font-size:clamp(1.94rem,8.4vw,3rem);line-height:1.08;letter-spacing:-.041em}
-  .skyline-copy p{font-size:1rem;max-width:28em;margin:14px 0 20px}
-  .skyline-actions{gap:10px 18px}
-  .skyline-actions .text-link{background:#f6f5f3bf}
-  .skyline-actions a{font-size:.93rem}
-  .skyline-actions .btn{padding-inline:13px;gap:6px;min-height:46px}
-  .skyline-actions .text-link{min-height:44px}
-  .services .between{gap:15px 8px;margin-bottom:22px}
-  .services .filters{order:3;flex-basis:100%;display:flex}
-  .services .text-link{font-size:.92rem;gap:4px}
-  .service-directory{grid-template-columns:1fr;gap:26px}
-  .group-title{padding:14px 0 8px;font-size:1.21rem}
-  .service-entry{font-size:1rem;gap:8px;min-height:46px;padding-block:11px}
-  .detailed .service-group{display:block}
-  .detailed .service-entry{padding-block:15px}
-  .service-entry p{font-size:.96rem}
-  .service-entry small{display:block;margin:3px 0 0}
-  .iso-layout{display:block;padding-block:26px}
-  .iso-terms{border:0;padding:0;margin:16px 0 4px}
-  .iso-terms span{margin-top:3px}
-  .client-story{display:block;padding-block:34px}
-  .client-story p{font-size:1rem;margin:14px 0 6px}
-  .case-scan{margin-top:18px;padding:16px 6%}
-  .case-scan img{max-width:116px}
-  .company-links{gap:0 16px}
-  .company-links p{margin-bottom:8px}
-  .company-links a{font-size:.94rem;gap:5px}
+  .skyline-copy a{gap:12px;font-size:1rem}
+  .skyline-copy a span{width:46px;height:46px}
+  .skyline-copy{padding-bottom:max(22px,4.2cqh,env(safe-area-inset-bottom))}
+  .iso-offer{display:block;padding-block:22px 20px}
+  .iso-intro h1{font-size:clamp(1.31rem,6.25vw,2.1rem);line-height:1.16;text-wrap:balance}
+  .iso-marks{width:min(82%,302px);margin:14px 0}
+  .iso-intro p,.iso-intro ul{font-size:clamp(.92rem,4.1vw,1rem);line-height:1.44}
+  .iso-intro ul{margin-top:12px;gap:5px}
+  .iso-intro li{gap:11px}
+  .iso-terms{padding:18px 16px 9px;margin-top:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 8px}
+  .iso-rate{display:contents}
+  .iso-rate:focus-visible strong{outline:3px solid #ae4b00;outline-offset:3px}
+  .iso-rate [data-rate-name]{font-size:.91rem;grid-column:1/-1}
+  .iso-rate strong{align-self:center;font-size:clamp(1.31rem,6.1vw,1.85rem);text-wrap:balance}
+  .iso-time{border:0;border-left:1px solid #d9d9d8;padding:0 0 0 12px;display:flex;flex-direction:column;margin:0;gap:0}
+  .iso-time strong{font-size:1.1rem;line-height:1.16}
+  .iso-time span{font-size:.78rem;line-height:1.25;margin-top:3px}
+  .iso-actions{grid-column:1/-1;gap:5px;margin:0}
+  .iso-actions a{font-size:.94rem;min-height:44px}
+  .services{display:flex;flex-direction:column}
+  .services .between{flex-wrap:wrap;gap:0 10px;margin-bottom:12px}
+  .services .text-link{font-size:.94rem;gap:5px}
+  .services>p{order:1;font-size:.96rem;margin:18px 0 0}
+  .service-directory{--inset:15px;gap:12px}
+  .group-title{min-height:60px;gap:10px;padding-block:12px;font-size:1.1rem}
+  .group-title .drawing{width:32px;height:32px}
+  .service-entry{font-size:.98rem;gap:8px;min-height:46px;padding-block:10px}
+  .detailed .service-entry{padding-block:14px}
+  .service-entry p{margin-top:6px}
+  .company-scope{margin-top:24px}
+  .company-scope summary{font-size:1rem;padding-block:14px}
+  .page-intro .between:has(.text-link){flex-direction:row;align-items:center;gap:12px}
   .service-catalog select{padding-left:12px;padding-right:38px}
   .service-catalog .select .i{right:12px}
+  @media (max-width:670px){
+    .service-directory{grid-template-columns:1fr}
+  }
+  .benefits{padding:28px 0}
+  .benefits h2{font-size:clamp(1.35rem,5.8vw,1.7rem)}
+  .benefits ul{margin-top:24px;gap:22px 6px}
+  .benefits li{font-size:.86rem;line-height:1.32;gap:10px;overflow-wrap:anywhere}
+  .benefits img{height:clamp(52px,13vw,70px)}
   .cta::before{height:53px;background-size:auto 216px;margin-bottom:30px}
+  .news-grid{grid-template-columns:1fr}
+  .about{padding:40px 0 46px}
+  .about-grid{display:flex;flex-direction:column-reverse;gap:28px}
+  .about-info{padding:0}
+  .about-info dl{gap:12%;margin:26px 0}
+  .about-info dt{font-size:2.15rem}
+  .about-info dd{font-size:.94rem}
+  .about-info p,.cta p{font-size:1rem}
+  .about-photo{min-height:0;aspect-ratio:1.65}
   .news .section-title{display:contents}
   .news{display:flex;flex-direction:column;gap:22px}
   .news .text-link{order:2;align-self:center}
   .news .news-card:last-child{display:block}
   .news-card{padding:20px 0 12px}
-  .news-card :is(h2,h3){margin-top:8px}
-  .news-card>.i{top:22px}
+  .news-card h3{margin-top:14px}
+  .news-card>.i{top:15px}
   .cta{padding:0 0 40px}
   .cta .between,.page-intro .between{align-items:stretch;flex-direction:column}
-  .consult .btn,.text-link,.foot-links>.tel{white-space:normal}
-  .consult .btn{overflow-wrap:anywhere}
-  .filters input,.filters select{min-height:50px;height:auto;line-height:1.35}
   .foot-main{padding-block:38px;grid-template-columns:1fr;gap:26px}
   .foot-main nav{grid-template-columns:1fr 1fr;gap:14px}
   .copyright{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:.82rem}
@@ -79,7 +93,7 @@
   .page-intro .btn{display:none}
   .filters{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:22px}
   .filters .search{max-width:none}
-  .filters input,.filters select{padding-block:10px}
+  .filters input,.filters select{height:50px;padding-block:10px}
   .filters .counter{font-size:.9rem;margin:0}
   .select{min-width:0}
   .prices{margin-bottom:36px}
@@ -114,10 +128,12 @@
   .consult .btn{padding-inline:6px;gap:6px}
   .consult .underline{font-size:.88rem}
 }
+@media screen and (max-width:680px){
+  .benefits ul{grid-template-columns:repeat(2,1fr)}
+  .benefits li{font-size:.94rem}
+}
 @media screen and (max-width:370px){
   .section-title .text-link .i{display:none}
-  .skyline-actions .i{display:none}
-  .skyline-actions{gap:10px}
-  .skyline-actions a{font-size:.9rem}
+  .about-info dl{gap:8%}
   .consult .btn .i{display:none}
 }

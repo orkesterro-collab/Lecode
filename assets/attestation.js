@@ -9,6 +9,10 @@
   syncPrice()
   document.addEventListener('ratesupdated', syncPrice)
 
+  // Native links still open the full scans without the site's shared viewer.
+  document.querySelector('.att-cases').addEventListener('click', event => {
+    if (event.target.closest('.att-letter') && document.querySelector('.viewer[open]')) event.preventDefault()
+  })
   function revealTopic() {
     const item = document.getElementById(location.hash.slice(1))
     if (!item?.matches('.att-fold')) return
