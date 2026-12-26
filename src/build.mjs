@@ -193,22 +193,25 @@ const empty = '<div class="empty" hidden><p>По этому запросу ни�
 
 const panorama = `<div class="minsk">
   <picture>
-    <source media="(max-aspect-ratio: 11/10)" srcset="./assets/lecode/minsk-portrait.webp" width="887" height="1774">
+    <source media="(max-width: 760px)" srcset="./assets/lecode/minsk-portrait.webp" width="887" height="1774">
     <img src="/assets/lecode/minsk.webp" width="1774" height="887" alt="Панорама Минска с Национальной библиотекой Беларуси на закате" fetchpriority="high">
   </picture>
   <div class="wrap skyline-copy">
-    <p>С нами путь<br> к успешному<br> бизнесу <strong>ярче!</strong></p>
-    <a href="#services"><span aria-hidden="true"></span>Наши услуги</a>
+    <h1>Аттестация и&nbsp;сертификация в&nbsp;Беларуси</h1>
+    <p>Готовим документы для строительных компаний, производителей и&nbsp;импортёров.</p>
   </div>
 </div>`
 
 const iso = services.find(s=>s.slug==='vnedrenie-iso-9001')
 const [isoRate] = ratesFor(iso, services, details)
+// The promotion is separate from the regular, synchronised LC18 rate.
+const promoPrice = 850
 const offer = `<section class="wrap iso-offer" aria-labelledby="iso-title" data-rate="${isoRate.key}">
   <div class="iso-intro">
-    <h1 id="iso-title">Внедрение и&nbsp;сертификация ISO&nbsp;9001 в&nbsp;Беларуси</h1>
+    <span class="iso-label">Спецпредложение</span>
+    <h2 id="iso-title">Внедрение и&nbsp;сертификация ISO&nbsp;9001</h2>
     <div class="iso-marks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    <p>Подготовим полный пакет документов и&nbsp;поможем пройти аудит.</p>
+    <p>Разработаем систему менеджмента качества, подготовим документы и&nbsp;поможем пройти аудит.</p>
     <ul>
       <li>Для участия в&nbsp;тендерах</li>
       <li>Для прохождения аттестации</li>
@@ -216,14 +219,15 @@ const offer = `<section class="wrap iso-offer" aria-labelledby="iso-title" data-
     </ul>
   </div>
   <div class="iso-terms">
-    <a class="iso-rate" href="${price}#${anchor(isoRate.key)}">
+    <div class="iso-rate">
       <span data-rate-name>${escape(isoRate.name)}</span>
-      <strong data-rate-price>${escape(isoRate.amount)}</strong>
-    </a>
+      <span class="iso-comparison" data-promo-price="${promoPrice}"${isoRate.value>promoPrice?'':' hidden'}>Обычная цена <a href="${price}#${anchor(isoRate.key)}"><del data-rate-price>${escape(isoRate.amount)}</del></a></span>
+      <strong class="iso-special">${promoPrice}&nbsp;BYN</strong>
+    </div>
     <div class="iso-time"><strong>7–15 дней</strong><span>с учётом сертификации</span></div>
     <div class="iso-actions">
-      ${consult('Получить консультацию')}
-      <a href="${iso.path}">Подробнее об услуге${ic('next')}</a>
+      ${consult('Узнать условия акции')}
+      <a href="${iso.path}">Что входит в услугу${ic('next')}</a>
     </div>
   </div>
 </section>`

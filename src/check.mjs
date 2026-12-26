@@ -129,7 +129,12 @@ for (const file of files) {
     const offers = tags.filter(t=>'data-rate' in t)
     check(offers.length===1 && offers[0]['data-rate']==='LC18' && html.includes('/assets/rates.js"'),
       path, 'На главной нужен один тариф ISO 9001 с обновлением цен')
-    check(byTag('a').some(t=>t.href==='#services'),path,'Нет перехода к списку услуг')
+    const banner = html.slice(html.indexOf('<div class="minsk">'),html.indexOf('<section class="wrap iso-offer"'))
+    check(banner.includes('<h1>Аттестация и&nbsp;сертификация в&nbsp;Беларуси</h1>') &&
+      !/<(?:button|a)\b/.test(banner),path,'Проверьте заголовок и отсутствие кнопок на панораме')
+    check(html.includes('Спецпредложение') && html.includes('<h2 id="iso-title">') &&
+      html.includes('<del data-rate-price>') && html.includes('class="iso-special"'),
+      path,'Проверьте акционную и обычную цену ISO 9001')
   }
   const canonical = byTag('link').filter(t => t.rel === 'canonical')
   const primary = path === byId.get(1224).path ? byId.get(1230).path : path
