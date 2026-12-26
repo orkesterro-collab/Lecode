@@ -129,9 +129,7 @@ for (const file of files) {
     const offers = tags.filter(t=>'data-rate' in t)
     check(offers.length===1 && offers[0]['data-rate']==='LC18' && html.includes('/assets/rates.js"'),
       path, 'На главной нужен один тариф ISO 9001 с обновлением цен')
-    const cards = byTag('a').filter(t=>t.class==='service-card').map(t=>new URL(t.href,origin).pathname)
-    const others = services.filter(s=>s.slug!=='vnedrenie-iso-9001')
-    check(cards.length===others.length && others.every(s=>cards.includes(s.path)), path, 'Проверьте ссылки на остальные услуги')
+    check(byTag('a').some(t=>t.href==='#services'),path,'Нет перехода к списку услуг')
   }
   const canonical = byTag('link').filter(t => t.rel === 'canonical')
   const primary = path === byId.get(1224).path ? byId.get(1230).path : path
@@ -223,6 +221,22 @@ for (const item of articles) {
   check(path && path === item.path && descriptions.get(source.intro) === path && pages.get(path)?.html.includes('data-original="'+id+'"'), item.slug, 'Проверьте адрес, h1 и описание материала')
   if (item.date) check(pages.get(path)?.html.includes('datetime="' + item.date + '"'), item.slug, 'Нет даты публикации')
 }
+// Both directories must lead to every primary service once, in the same groups.
+function directory(path) {
+  const groups=[]
+  for(const t of pages.get(path).tags){
+    if(t.class==='service-group') groups.push({id:t['aria-labelledby'],links:[]})
+    if(t.class!=='service-entry') continue
+    const group=groups.at(-1)
+    group.links.push(new URL(t.href,origin+path).pathname)
+    if(path===main[1]) check('data-filter-item' in t && group.id==='group-'+t['data-group'],path,'Услуга не соответствует фильтру')
+  }
+  const urls=groups.flatMap(g=>g.links)
+  check(groups.length===6 && groups.every(g=>g.links.length && pages.get(path).ids.has(g.id)),path,'Проверьте разделы услуг')
+  check(urls.length===services.length && services.every(s=>urls.includes(s.path)),path,'Пропущена или повторяется услуга')
+  return groups
+}
+check(JSON.stringify(directory('/'))===JSON.stringify(directory(main[1])),main[1],'На главной и в каталоге разные группы услуг')
 for (const [path, count] of [[main[1], services.length], [main[2], news.length], [main[3], reviews.length], [main[4], rows.length]]) {
   const tags = pages.get(path)?.tags ?? []
   check(tags.filter(t => 'data-filter-item' in t).length === count && tags.some(t => t.type === 'search'), path, 'Проверьте число записей и поиск')

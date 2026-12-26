@@ -44,8 +44,16 @@ function links(data){
   if(!data?.length) return ''
   return `<div class="related-links">${list(data,l=>`<a href="${escape(local(l.url))}"${/^https?:/.test(local(l.url))?' target="_blank" rel="noopener"':''}>${escape(l.title)}${ic('next')}</a>`)}</div>`
 }
-const groupNames = ['Строительство','Производство','Сертификация и ISO','Международная торговля','Услуги для бизнеса']
-const groups = [[0,1,3,4,7,8,12,17],[0,2,3,6,9,10,11,12,13,15],[2,4,6,7,9,10,11,13],[6,8,11,13,14],[5,7,15,16,17]]
+// One directory for the home page, the detailed catalogue and its filter.
+// Indices refer to the same service and illustration order as the price list.
+const groups = [
+  {id:'construction', title:'Строительство', icon:1, items:[1,2,12]},
+  {id:'production', title:'Производство и контроль', icon:11, items:[0,3,9]},
+  {id:'licensing', title:'Лицензии и кадры', icon:4, items:[4,17,5]},
+  {id:'standards', title:'Сертификация и ISO', icon:10, items:[10,6,13]},
+  {id:'trade', title:'ВЭД и работа за рубежом', icon:6, items:[14,11,8]},
+  {id:'business', title:'Сопровождение бизнеса', icon:16, items:[16,7,15]}
+]
 const mobileLines = list(mobile,(n,i)=>`<div class="mobile-line">
   <a href="${telegram(i)}" aria-label="Telegram ${n}"><img width="22" height="22" src="/assets/lecode/icon_telegram.png" alt=""></a>
   <a href="${viber(i)}" aria-label="Viber ${n}"><img width="22" height="22" src="/assets/lecode/icon_viber.png" alt=""></a>
@@ -128,10 +136,25 @@ function cta(){
   return `<section class="cta"><div class="wrap between"><div><h2>Нужна консультация?</h2><p>Уточним, какие документы понадобятся и сколько будет стоить подготовка.</p></div>${consult('Связаться с нами')}</div></section>`
 }
 const terms=['СТК СПК','Белстройцентр ИТР','ТУ ТР строительные материалы','сварка WPS WPQR','МВД МЧС Госпромнадзор','ИТР подбор кадров','ТР ТС ТР ЕАЭС ЕАС','ИСО 45001 СУОТ','НОСТРОЙ НОПРИЗ РФ','ISO ИСО 17025','ИСО 9001 СМК','СТ1 происхождение','ТС оценка пригодности','СЕ маркировка Европа','ВЭД импорт экспорт Китай','экология','сопровождение бизнеса','СИ приборы МЧС']
-function serviceCard(i,full=false){
+function serviceEntry(i,group,full){
   const s=services[i]
-  return `<a class="service-card" href="${s.path}" ${full?`data-filter-item data-group="${groups.flatMap((g,k)=>g.includes(i)?[k]:[]).join(' ')}" data-keywords="${terms[i]} ${escape(menu[i])} ${escape(s.original.title)} ${escape(s.sections.map(c=>[c.title,...c.items].join(' ')).join(' '))}"`:''}>
-   ${drawing(i)}<div><h3>${escape(s.title)}</h3>${full?`<p>${escape(s.intro.split('. ')[0])}${s.intro.includes('. ')?'.':''}</p>`:''}</div>${ic('next')}</a>`
+  const name=escape(s.title)+(s.slug==='litsenzirovanie-sertifikatsiya'
+    ? '<small>МЧС, МВД, Госпромнадзор</small>' : '')
+  if(!full) return `<a class="service-entry" href="${s.path}"><span>${name}</span>${ic('next')}</a>`
+  const keywords=[group.title,terms[i],menu[i],s.original.title,
+    ...ratesFor(s,services,details).map(r=>r.name),
+    ...s.sections.flatMap(c=>[c.title,...c.items])].join(' ')
+  const intro=s.intro.split('. ')[0]+(s.intro.includes('. ')?'.':'')
+  return `<a class="service-entry" href="${s.path}" data-filter-item data-group="${group.id}" data-keywords="${escape(keywords)}">
+    <div><h3>${name}</h3><p>${escape(intro)}</p></div>${ic('next')}</a>`
+}
+function serviceDirectory(full=false){
+  const tag=full?'h2':'h3'
+  return `<div class="service-directory${full?' detailed':''}">${list(groups,g=>`
+    <section class="service-group" aria-labelledby="group-${g.id}"${full?' data-section':''}>
+      <${tag} class="group-title" id="group-${g.id}">${drawing(g.icon)}${escape(g.title)}</${tag}>
+      ${list(g.items,i=>serviceEntry(i,g,full))}
+    </section>`)}</div>`
 }
 function newsCard(n,filter=false) {
   return `<a href="${n.path}" class="news-card" ${filter?`data-filter-item data-group="${n.date.slice(0,4)}" data-keywords="${escape(n.original.title)}"`:''}><time datetime="${n.date}">${date(n.date)}</time><h3>${escape(n.title)}</h3><p>${escape(n.intro)}</p>${ic('next')}</a>`
@@ -151,7 +174,7 @@ const panorama = `<div class="minsk">
   </picture>
   <div class="wrap skyline-copy">
     <p>С нами путь<br> к успешному<br> бизнесу <strong>ярче!</strong></p>
-    <a href="#iso-title"><span aria-hidden="true"></span>Наши услуги</a>
+    <a href="#services"><span aria-hidden="true"></span>Наши услуги</a>
   </div>
 </div>`
 
@@ -195,13 +218,13 @@ const benefits = `<section class="wrap benefits" aria-labelledby="advantages-tit
   </li>`)}</ul>
 </section>`
 page(home,'Консалтинг для строительства и производства','Сертификация, аттестация и лицензирование в Беларуси. Помогаем подрядчикам, производителям и импортёрам с 2013 года. Минск, проспект Победителей, 103.',home,
-  panorama+offer+benefits+`<section class="wrap block services">
-  <h2>Другие услуги</h2>
-  <p>Консалтинг для строительства и производства. Помогаем компаниям пройти сертификацию, аттестацию и лицензирование в Беларуси и за рубежом.</p>
-  <div class="service-grid">
-    ${list(services,(s,i)=>s===iso?'':serviceCard(i))}
-    <a class="service-card directory-link" href="${catalog}">${ic('find')}Все ${services.length} услуг${ic('next')}</a>
+  panorama+offer+benefits+`<section class="wrap services" aria-labelledby="services">
+  <div class="between">
+    <h2 id="services">Наши услуги</h2>
+    <a class="text-link" href="${catalog}" aria-label="Подробнее обо всех услугах">Подробнее${ic('next')}</a>
   </div>
+  <p>Консалтинг для строительства и производства. Помогаем компаниям пройти сертификацию, аттестацию и лицензирование в Беларуси и за рубежом.</p>
+  ${serviceDirectory()}
 </section>
 <section class="about"><div class="wrap about-grid">
   <div class="about-photo"><img src="/assets/engineer.webp" alt="Инженер с чертежами на стройке" width="1536" height="1024" loading="lazy"></div>
@@ -212,14 +235,18 @@ page(home,'Консалтинг для строительства и произ�
     <dl><div><dt>1 500<span>+</span></dt><dd>компаний-клиентов</dd></div><div><dt>12<span>+</span></dt><dd>лет в отрасли</dd></div></dl>
     ${btn(letters,'Отзывы клиентов','message','outline')}
   </div>
-</div>${originalHome(services)}</section>
+</div>
+<details class="company-scope">
+  <summary class="wrap">Подробнее о работе LE’CODE${ic('down')}</summary>
+  ${originalHome(services)}
+</details></section>
 <section class="wrap block news">${heading('Новости и законодательство',archive,'Все новости','file')}
   <div class="news-grid">${list(news.slice(0,3),n=>newsCard(n))}</div>
 </section>`+cta())
 page(catalog,'Услуги','18 направлений консалтинга для строительных и производственных организаций, импортёров и экспортёров.',catalog,
-  top('Услуги','Выберите направление или найдите нужную услугу по названию.')+
-  `<div class="wrap inside" data-filter>${filterBar('Найти услугу',[['','Все направления'],...groupNames.map((name,i)=>[i,name])])}
-    <div class="service-grid full">${list(services,(_,i)=>serviceCard(i,true))}</div>${empty}</div>`+cta())
+  top('Услуги','Выберите направление или найдите нужную услугу по названию.',`<a class="text-link" href="${price}">${ic('file')}Прайс-лист</a>`)+
+  `<div class="wrap inside service-catalog" data-filter>${filterBar('Найти услугу',[['','Все направления'],...groups.map(g=>[g.id,g.title])])}
+    ${serviceDirectory(true)}${empty}</div>`+cta())
 for(const [path,label] of secondary){
   const r=atPath.get(path)
   const about=path==='/o-nas/'
