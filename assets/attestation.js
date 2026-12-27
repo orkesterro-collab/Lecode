@@ -4,7 +4,7 @@
   const syncPrice = () => {
     const target = document.querySelector('[data-start-price]')
     const firstRate = document.querySelector('.att-rate [data-rate-price]')
-    if (target && firstRate) target.textContent = firstRate.textContent
+    if (target && firstRate) target.replaceChildren(...Array.from(firstRate.childNodes, child=>child.cloneNode(true)))
   }
   syncPrice()
   document.addEventListener('ratesupdated', syncPrice)

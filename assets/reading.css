@@ -99,3 +99,27 @@ article .notice{margin:24px 0;padding:12px 17px;border-left:3px solid var(--acce
   .service-rates,.rate-line{break-inside:avoid}
   .rate-head a{display:none}
 }
+
+/* One offer, in the service header, its cost section and the price list. */
+.promo-price{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;line-height:1.18;letter-spacing:normal;font-variant-numeric:tabular-nums;min-width:0;max-width:100%}
+.promo-value{font-weight:800;letter-spacing:-.035em;color:#a42415;overflow-wrap:anywhere}
+.promo-tag{display:inline-block;color:white;background:#b32b19;font-size:.8rem;font-weight:750;line-height:1.35;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:4px 15px 4px 9px}
+.promo-price del{font-weight:560;font-size:.92rem;line-height:1.3;color:#5d5450;text-decoration-color:#b32b19;text-decoration-thickness:1.5px;overflow-wrap:anywhere}
+.promo-until{display:block;color:#6f2d15;font-size:.88rem;letter-spacing:normal;font-weight:620;line-height:1.35;flex-basis:100%;text-wrap:pretty}
+.iso-comparison .promo-until{margin-top:7px;font-size:.96rem}
+.att-rate [data-rate-price],.price-row [data-rate-price]{min-width:0}
+.att-rate [data-rate-price]:has(.promo-price){flex:1}
+.att-rate .promo-price,.price-row .promo-price{gap:6px 8px}
+.price-row .promo-value{font-size:1.12rem}
+@media screen and (min-width:761px),print{
+  .price-row .promo-price{justify-content:flex-end}
+  .price-row .promo-until{max-width:13rem;text-wrap:balance}
+}
+@media screen and (max-width:760px){
+  .promo-price{gap:6px 8px}
+  .promo-price del{font-size:.88rem}
+  .promo-tag{font-size:.76rem}
+}
+@media print{
+  .promo-tag{color:#a42415;padding:0;background:none}
+}
