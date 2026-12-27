@@ -252,7 +252,10 @@ for (const item of articles) {
 function directory(path) {
   const groups=[]
   for(const t of pages.get(path).tags){
-    if(t.class==='service-group') groups.push({id:t['aria-labelledby'],links:[]})
+    if(t.class==='service-group') groups.push({id:t['aria-labelledby'],links:[],art:[]})
+    if(t.tag==='img' && t.src?.includes('/assets/groups/')){
+      groups.at(-1)?.art.push(new URL(t.src,origin+path).pathname)
+    }
     if(t.class!=='service-entry') continue
     const group=groups.at(-1)
     group.links.push(new URL(t.href,origin+path).pathname)
@@ -260,6 +263,7 @@ function directory(path) {
   }
   const urls=groups.flatMap(g=>g.links)
   check(groups.length===6 && groups.every(g=>g.links.length && pages.get(path).ids.has(g.id)),path,'Проверьте разделы услуг')
+  check(groups.every(g=>g.art.length===1 && g.art[0]==='/assets/groups/'+g.id.slice(6)+'.webp'),path,'Проверьте иллюстрации групп услуг')
   check(urls.length===services.length && services.every(s=>urls.includes(s.path)),path,'Пропущена или повторяется услуга')
   return groups
 }

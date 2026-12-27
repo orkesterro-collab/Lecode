@@ -113,9 +113,12 @@ img{display:block;max-width:100%;height:auto}
 .services .text-link .i{width:16px;stroke-width:2.4}
 .services>p{max-width:87ch;margin:10px 0 24px;color:var(--muted);text-wrap:pretty}
 .service-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;--inset:clamp(16px,1.55vw,24px)}
-.service-group{background:#f6f6f5;border-radius:14px;padding:0 var(--inset) 5px;display:flex;flex-direction:column;overflow-wrap:anywhere;break-inside:avoid}
-.group-title{display:flex;align-items:center;gap:12px;min-height:70px;padding-block:14px;font-size:clamp(1.08rem,1.47vw,1.34rem);line-height:1.2;letter-spacing:-.032em;text-wrap:pretty}
-.group-title .drawing{width:36px;height:36px;color:var(--ink)}
+.service-group{background:#f6f6f5;border-radius:14px;padding:0 var(--inset) 5px;display:flex;flex-direction:column;overflow-wrap:anywhere;break-inside:avoid;isolation:isolate}
+.group-title{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:flex-start;gap:10px;padding:16px 0 13px;font-size:clamp(1.125rem,1.6vw,1.42rem);line-height:1.2;letter-spacing:-.032em}
+.group-title img{width:calc(100% + 12px);max-width:none;margin-left:-6px;mix-blend-mode:multiply;filter:contrast(1.045)}
+#group-production img{transform:scale(.85)}
+#group-trade img{mask-image:linear-gradient(to bottom,transparent,#000 5%)}
+#group-business img{mask-image:linear-gradient(to right,transparent,#000 7%)}
 .service-entry{display:flex;flex:1 0 auto;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0;border-top:1px solid #dddeda;line-height:1.32;font-weight:610;text-wrap:pretty}
 .service-entry small{display:block;font-size:.92rem;font-weight:520;letter-spacing:-.015em;margin-top:2px;color:var(--muted)}
 .service-entry .i{width:15px;height:15px;color:#717171;stroke-width:2;transform:translateX(-3px);transition:transform .18s}
@@ -138,6 +141,8 @@ img{display:block;max-width:100%;height:auto}
   /* A single filtered group can use all available columns. */
   .detailed .service-group:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])){
     grid-column:1/-1;flex-flow:row wrap;column-gap:var(--gap);--entry-width:0px;
+    .group-title{flex-direction:row;align-items:center;justify-content:space-between;margin:0}
+    .group-title img{width:min(40%,250px);margin:0}
   }
   .detailed .group-title,.detailed .service-entry{width:100%}
   .detailed .service-entry div{max-width:70ch}
@@ -153,12 +158,11 @@ img{display:block;max-width:100%;height:auto}
 .company-scope .original-home{margin-top:20px;border:0;padding:0}
 @media(min-width:1011px) and (max-width:1190px){
   .service-directory{gap:14px;--inset:15px}
-  .group-title{gap:9px}
-  .group-title .drawing{width:31px;height:31px}
   .service-entry{font-size:.96rem;gap:8px}
 }
 @media(max-width:1010px){
   .service-directory{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .group-title{font-size:clamp(1.125rem,2.55vw,1.42rem)}
 }
 .viewer-nav button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffffab;color:white;background:#19191940;backdrop-filter:blur(8px)}
 @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}

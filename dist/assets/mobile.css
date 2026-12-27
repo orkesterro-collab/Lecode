@@ -48,8 +48,14 @@
   .services .text-link{font-size:.94rem;gap:5px}
   .services>p{order:1;font-size:.96rem;margin:18px 0 0}
   .service-directory{--inset:15px;gap:12px}
-  .group-title{min-height:60px;gap:10px;padding-block:12px;font-size:1.1rem}
-  .group-title .drawing{width:32px;height:32px}
+  .group-title{flex-direction:row;align-items:center;justify-content:space-between;gap:5px;margin-right:-10px;padding:13px 0 9px;font-size:1rem}
+  .group-title span{flex:none;max-width:8.21em}
+  .group-title img{width:min(56%,calc(100% - 8.21em),285px);min-width:0;margin:0}
+  #group-production img{transform-origin:68% center}
+  @media(max-width:370px){
+    .services h2{font-size:clamp(1.48rem,7.45vw,1.72rem)}
+    .services .text-link{font-size:.85rem;gap:2px}
+  }
   .service-entry{font-size:.98rem;gap:8px;min-height:46px;padding-block:10px}
   .detailed .service-entry{padding-block:14px}
   .service-entry p{margin-top:6px}
@@ -60,6 +66,7 @@
   .service-catalog .select .i{right:12px}
   @media (max-width:670px){
     .service-directory{grid-template-columns:1fr}
+    .group-title{font-size:clamp(1rem,calc(5.02vw - 1.68px),1.35rem)}
   }
   .benefits{padding:28px 0}
   .benefits h2{font-size:clamp(1.35rem,5.8vw,1.7rem)}

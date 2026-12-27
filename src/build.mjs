@@ -5,7 +5,7 @@ import { restore, redirects, byId, atPath, originalBlock, originalHome, wpPrices
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
-import {icon as ic, drawing} from './icons.mjs'
+import {icon as ic} from './icons.mjs'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const read = name => JSON.parse(readFileSync(`data/${name}.json`, 'utf8'))
@@ -75,14 +75,14 @@ function links(data){
   return `<div class="related-links">${list(data,l=>`<a href="${escape(local(l.url))}"${/^https?:/.test(local(l.url))?' target="_blank" rel="noopener"':''}>${escape(l.title)}${ic('next')}</a>`)}</div>`
 }
 // One directory for the home page, the detailed catalogue and its filter.
-// Indices refer to the same service and illustration order as the price list.
+// The group id also names its illustration. Indices refer to the services array.
 const groups = [
-  {id:'construction', title:'Строительство', icon:1, items:[1,2,12]},
-  {id:'production', title:'Производство и контроль', icon:11, items:[0,3,9]},
-  {id:'licensing', title:'Лицензии и кадры', icon:4, items:[4,17,5]},
-  {id:'standards', title:'Сертификация и ISO', icon:10, items:[10,6,13]},
-  {id:'trade', title:'ВЭД и работа за рубежом', icon:6, items:[14,11,8]},
-  {id:'business', title:'Сопровождение бизнеса', icon:16, items:[16,7,15]}
+  {id:'construction', title:'Строительство', items:[1,2,12]},
+  {id:'production', title:'Производство и контроль', items:[0,3,9]},
+  {id:'licensing', title:'Лицензии и кадры', items:[4,17,5]},
+  {id:'standards', title:'Сертификация и ISO', items:[10,6,13]},
+  {id:'trade', title:'ВЭД и работа за рубежом', items:[14,11,8]},
+  {id:'business', title:'Сопровождение бизнеса', items:[16,7,15]}
 ]
 const mobileLines = list(mobile,(n,i)=>`<div class="mobile-line">
   <a href="${telegram(i)}" aria-label="Telegram ${n}"><img width="22" height="22" src="/assets/lecode/icon_telegram.png" alt=""></a>
@@ -182,7 +182,10 @@ function serviceDirectory(full=false){
   const tag=full?'h2':'h3'
   return `<div class="service-directory${full?' detailed':''}">${list(groups,g=>`
     <section class="service-group" aria-labelledby="group-${g.id}"${full?' data-section':''}>
-      <${tag} class="group-title" id="group-${g.id}">${drawing(g.icon)}${escape(g.title)}</${tag}>
+      <${tag} class="group-title" id="group-${g.id}">
+        <span>${escape(g.title)}</span>
+        <img src="/assets/groups/${g.id}.webp" alt="" width="1008" height="448" loading="lazy" decoding="async">
+      </${tag}>
       ${list(g.items,i=>serviceEntry(i,g,full))}
     </section>`)}</div>`
 }
