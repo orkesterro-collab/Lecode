@@ -13,15 +13,8 @@
   grid-template-columns:repeat(4,minmax(0,1fr));gap:38px var(--gap)
 }
 .team-card{overflow-wrap:anywhere;break-inside:avoid}
-.team-portrait{position:relative}
-.team-credit{
-  position:absolute;bottom:7%;left:0;max-width:100%;
-  padding:.24em .76em .3em;background:var(--accent);color:#171717;
-  font-size:clamp(.875rem,1.21vw,1.13rem);line-height:1.2;font-weight:800;letter-spacing:-.025em
-}
 .team-card img{width:100%;aspect-ratio:4/5;border-radius:var(--round);background:var(--light)}
 .team-card h3{margin:15px 0 0;font-size:1.07rem;line-height:1.35;font-weight:620;letter-spacing:-.018em;text-wrap:balance}
-.team-portrait:has(.team-credit)+h3{font-size:clamp(1.12rem,1.5vw,1.35rem);font-weight:770;letter-spacing:-.032em}
 .team-card h3 span{display:block;font-size:1.35rem;letter-spacing:-.032em;font-weight:770}
 .team-role{color:var(--muted);margin-top:5px;line-height:1.4;font-size:.97rem;text-wrap:pretty}
 @media(max-width:1020px){
@@ -31,8 +24,6 @@
   .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px var(--gap);margin-top:20px}
   .team-note,.team-role{font-size:clamp(.82rem,3.48vw,.93rem);line-height:1.4}
   .team-card h3{margin-top:10px;font-size:clamp(.875rem,3.85vw,1.07rem)}
-  .team-credit{font-size:clamp(.8rem,3.45vw,1rem)}
-  .team-portrait:has(.team-credit)+h3{font-size:clamp(1rem,4.35vw,1.25rem)}
   .team-card h3 span{font-size:clamp(1.06rem,4.65vw,1.25rem)}
   .team-role{margin-top:4px}
   .team-link{font-size:.94rem;gap:4px}
