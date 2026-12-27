@@ -2,18 +2,36 @@
 const one = (selector, root = document) => root.querySelector(selector)
 const all = (selector, root = document) => Array.from(root.querySelectorAll(selector))
 const controls=all('.head button[aria-controls]')
+// Keep the original links usable while the optional menu assets load.
+const compactHeader=matchMedia('(max-width:1010px)')
+function loadMenu() {
+  if(!compactHeader.matches || !window.HTMLDialogElement || !CSS.supports('container-type:size')) return
+  compactHeader.removeEventListener('change',loadMenu)
+  import('./mobile-menu.js').then(({install})=>install(one('#drawer'),one('.burger')))
+    .catch(error=>console.warn('Используется обычное меню',error))
+}
+compactHeader.addEventListener('change',loadMenu)
+loadMenu()
 function collapse(except) {
   for (const btn of controls) {
     if (btn===except) continue
     btn.setAttribute('aria-expanded','false')
-    document.getElementById(btn.getAttribute('aria-controls')).hidden=true
+    const panel=document.getElementById(btn.getAttribute('aria-controls'))
+    if(panel.matches('dialog')) {
+      if(panel.open) panel.close()
+    } else panel.hidden=true
   }
   one('.burger').setAttribute('aria-label','Открыть меню')
 }
 for (const btn of controls) {
-  const panel=document.getElementById(btn.getAttribute('aria-controls'))
   btn.addEventListener('click',()=>{
     collapse(btn)
+    const panel=document.getElementById(btn.getAttribute('aria-controls'))
+    if(panel.matches('dialog')) {
+      panel.showModal()
+      btn.setAttribute('aria-expanded','true')
+      return
+    }
     panel.hidden=!panel.hidden
     btn.setAttribute('aria-expanded',String(!panel.hidden))
     if(btn.matches('.burger')) btn.setAttribute('aria-label',panel.hidden?'Открыть меню':'Закрыть меню')
@@ -21,19 +39,23 @@ for (const btn of controls) {
   })
 }
 document.addEventListener('click',e=>{
+  if(one('.lc-overlay[open]')) return
   if(!e.target.closest('.head button[aria-controls],.drawer,.mega') || e.target.closest('.drawer a')) collapse()
 })
 document.addEventListener('focusin',e=>{
   if(!e.target.closest('.header')) collapse()
 })
 document.addEventListener('keydown',e=>{
-  if (e.key==='Escape'){
+  if (e.key==='Escape' && !e.target.closest('.lc-overlay')){
     const open = controls.find(c=>c.getAttribute('aria-expanded')==='true')
     open?.focus()
     collapse()
   }
 })
-for (const width of [760,1010]) matchMedia('(max-width:'+width+'px)').addEventListener('change',()=>collapse())
+compactHeader.addEventListener('change',()=>collapse())
+matchMedia('(max-width:760px)').addEventListener('change',()=>{
+  if(!one('.lc-overlay[open]')) collapse()
+})
 window.addEventListener('pageshow',()=>collapse())
 const consultation=one('#consult')
 all('[data-consult]').forEach(btn=>btn.addEventListener('click',()=>{
