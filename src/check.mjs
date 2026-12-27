@@ -133,7 +133,8 @@ for (const file of files) {
     check(banner.includes('<h1>Лекод&nbsp;— аттестация и&nbsp;сертификация в&nbsp;Беларуси</h1>') &&
       !/<(?:button|a)\b/.test(banner),path,'Проверьте заголовок и отсутствие кнопок на панораме')
     check(html.includes('Спецпредложение') && html.includes('<h2 id="iso-title">') &&
-      html.includes('<del data-rate-price>') && html.includes('class="iso-special"'),
+      html.includes('<del data-rate-price>') && html.includes('<strong class="iso-special"></strong>') &&
+      html.includes('<section class="wrap iso-offer" hidden') && !html.includes('data-promo-price'),
       path,'Проверьте акционную и обычную цену ISO 9001')
   }
   const canonical = byTag('link').filter(t => t.rel === 'canonical')

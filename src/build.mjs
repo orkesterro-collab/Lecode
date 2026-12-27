@@ -207,9 +207,8 @@ const panorama = `<div class="minsk">
 
 const iso = services.find(s=>s.slug==='vnedrenie-iso-9001')
 const [isoRate] = ratesFor(iso, services, details)
-// The promotion is separate from the regular, synchronised LC18 rate.
-const promoPrice = 850
-const offer = `<section class="wrap iso-offer" aria-labelledby="iso-title" data-rate="${isoRate.key}">
+// Reveal the offer only after the browser verifies the current LC18 promotion.
+const offer = `<section class="wrap iso-offer" hidden aria-labelledby="iso-title" data-rate="${isoRate.key}">
   <div class="iso-intro">
     <span class="iso-label">Спецпредложение</span>
     <h2 id="iso-title">Внедрение и&nbsp;сертификация ISO&nbsp;9001</h2>
@@ -224,8 +223,8 @@ const offer = `<section class="wrap iso-offer" aria-labelledby="iso-title" data-
   <div class="iso-terms">
     <div class="iso-rate">
       <span data-rate-name>${escape(isoRate.name)}</span>
-      <span class="iso-comparison" data-promo-price="${promoPrice}"${isoRate.value>promoPrice?'':' hidden'}>Обычная цена <a href="${price}#${anchor(isoRate.key)}"><del data-rate-price>${escape(isoRate.amount)}</del></a></span>
-      <strong class="iso-special">${promoPrice}&nbsp;BYN</strong>
+      <span class="iso-comparison">Обычная цена <a href="${price}#${anchor(isoRate.key)}"><del data-rate-price>${escape(isoRate.amount)}</del></a></span>
+      <strong class="iso-special"></strong>
     </div>
     <div class="iso-time"><strong>7–15 дней</strong><span>с учётом сертификации</span></div>
     <div class="iso-actions">
