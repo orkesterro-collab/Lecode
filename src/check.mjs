@@ -201,6 +201,9 @@ check(sitemap.length === indexable.length && indexable.every(p => sitemap.includ
 const reachable = new Set(['/'])
 const teamPaths = ['/o-nas/', '/kontakti/']
 const roster = demo ? data('team-demo', 12) : []
+if (demo) check(roster.length === 12 && roster.every(row => Array.isArray(row) &&
+  row.length === 4 && row.every(nonempty) && row.slice(1,3).every(name => /^[А-Яа-яЁё -]+$/u.test(name))),
+  'data/team-demo.json', 'Проверьте номер фото, фамилию, имя и должность каждого сотрудника')
 const aboutPath = '/o-nas/'
 const aboutTags = pages.get(aboutPath)?.tags ?? []
 const sections = demo ? ['team', 'history', 'company-info'] : ['history', 'company-info']
@@ -211,9 +214,16 @@ const events = aboutTags.filter(t => t.class === 'milestone').map(t => t.id)
 check(years.length === events.length && years.length > 1 &&
   years.every((id, i) => /^story-\d{4}$/.test(id) && id === events[i] && (!i || id > years[i-1])),
   aboutPath, 'Проверьте связь дат с событиями и хронологию')
-for (const [path, {tags,ids}] of pages) {
+for (const [path, {tags,ids,html}] of pages) {
   const visible = demo && teamPaths.includes(path)
   check(ids.has('team') === visible, path, 'Проверьте видимость демонстрационной команды')
+  const note = html.match(/<p class="team-note">([\s\S]*?)<\/p>/)?.[1]
+  check(note === (visible ? 'Демоверсия. Все сотрудники вымышлены.' : undefined),
+    path, 'Проверьте пометку о вымышленных сотрудниках')
+  if (visible) {
+    const labels = [...html.matchAll(/<li class="team-card">([\s\S]*?)<\/li>/g)].map(m => text(m[1]))
+    check(roster.every((row,i) => labels[i] === row.slice(1).join(' ')), path, 'Проверьте подписи к портретам')
+  }
   const portraits = tags.filter(t => t.tag === 'img' && t.src?.includes('/assets/team/'))
   const count = visible ? roster.length : 0
   check(portraits.length === count && tags.filter(t => t.class === 'team-card').length === count &&
